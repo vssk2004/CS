@@ -1,0 +1,165 @@
+\section{Tracing a Program}
+
+
+\subsection{The \texttt{hello.c} Program}
+{
+Where better to begin the study of computers than the \verb|hello| program.
+Although \verb|hello| is a very simple program, every major part of the system must
+work in concert in order for it to run to completion. As we follow the lifetime of the program,
+we will encounter new concepts, terminology, and components that will be elaborated upon later.
+
+\begin{lstlisting}[language=C]
+    #include <stdio.h>
+
+    int main(int argc, char *argv[])
+    {
+        printf("Hello World!\n");
+        return 0;
+    }
+\end{lstlisting}
+
+\par\noindent
+The \verb|hello| program begins life as a \emph{source file}. A source file is a sequence of
+binary digits, abbreviated as \emph{bits}, each with with a value of 0 or 1. These bits are organised in
+8-bit chunks called \emph{bytes}. Each byte represents some text
+character in the program.
+
+Most computers represent text characters using an \emph{encoding method} called the ASCII 
+(American Standard Code for Information Interchange) standard. ASCII represents each character
+with a unique byte-size integer value. For example, the character `\verb|h|' is represented
+by the integer 104, while `\verb|H|' is represented by the integer 72.
+
+The \verb|hello| program is stored in a file as a sequence of bytes.
+Each byte has an integer value that corresponds to some character
+The first byte has the value 35 as it stores the `\verb|#|' character.
+Each line is terminated by the invisible newline character `\verb|\n|' which
+is represented by the integer value of 10. Files that consist of only ASCII
+characters are known as \emph{text files}.
+
+The information above raises an important point; all information in a system
+is represented as a series of bits. The only thing that distinguishes different data objects is the context in which
+we view them. To elaborate, consider the word ``bank''. The sequence of letters ``b'',``a'',``n'',``k'' can mean either
+a financial institution, or the side of a river (riverbank), or to bank a turn in an airplane. Similarly,
+the byte sequence \verb|0x01 0x00 0x00 0x00| may be interpreted as an integer, a
+floating-point number, a character string or a machine instruction.
+
+It is also imperative to remember that
+machines do not know what a number is, hence a number stored in a machine is a finite approximation of an integer
+or a real number. This is especially important when performing arithmetic operations on floating-point numbers (may cause \emph{precision errors}) and very large
+integers (may cause an \emph{integer overflow}).
+}
+
+\subsection{Compilation}
+{
+The \verb|hello.c| file is a high-level program as it can be read by humans. In order to obtain an
+\emph{executable object program} and store it as a binary disk file, the statements
+in the file must be translated by other programs into a sequence of low-level machine-language instructions.
+
+On many systems, the translation from source file to executable file is done by a \emph{compiler driver}.
+One of the most popular compiler driver for C is the GCC (GNU Compiler Collection) compiler driver.
+\nt{GNU (the abbreviation of the recursive acronym `GNU's Not Unix') is a very popular project created by Richard Stallman,
+one of the pioneers of open-source software.}
+\par\noindent
+To turn a C program into an executable file (on a Unix-based system), the GCC compiler driver can be used through the \emph{shell} as shown:
+\begin{center}
+    \verb|linux> gcc -Wall -o hello hello.c|    
+\end{center}
+Here, \verb|gcc| is the compiler driver. The `\verb|-Wall|' is a compiler option which tells the compiler to look for potential problems
+with the `\verb|all|' option in the `\verb|-W|' (warnings-level) flag. Then, `\verb|-o hello|' tells the compiler to create an executable file called `\verb|hello|'.
+Finally, the `\verb|hello.c|' specifies the source file to be compiled.
+
+When the commands above are typed in the shell, the transformation of the source file begins.
+The programs that perform this transformation are known collectively as the \emph{compilation system}.
+
+Now, an important distinction needs to be made between the compiler
+driver and compilation system. The compiler driver (GCC) is a tool that manages the compilation
+process by invoking the compiler, assembler, and linker. A compilation system is the suite of tools
+used for compiling source code, such as the compiler, assembler, linker, etc. Therefore, the process of compilation
+has four phases:
+
+\begin{enumerate}
+    \item Preprocessing Phase
+    \begin{itemize}
+        \item The preprocessor (\verb|cpp|) handles \emph{preprocessor directives} that begin
+        with the \verb|#| character (\verb|#include| and \verb|#define|).
+        \item This step is done first because functions like \verb|printf()| not only need to
+        be defined but their \emph{function prototype} must also be included if they are to be used. 
+        \item The preprocessor reads the contents of the system header file inside the angular brackets (\verb|< >|) and inserts it directly
+        into the program text. The result of this step is another C program, typically a text file with the \verb|.i| suffix.
+    \end{itemize}
+
+    \item Compilation Phase
+    \begin{itemize}
+        \item The compiler (\verb|cc1|) translates the text file \verb|hello.i| into the text file \verb|hello.s|,
+        which contains an assembly-language program.
+    \end{itemize}
+
+    \item Assembly Phase
+    \begin{itemize}
+        \item The assembler (\verb|as|) converts \verb|hello.s| into machine-language instructions.
+        It packages them in a form known as \emph{relocatable object program} and stores the result
+        in the object file \verb|hello.o|
+        \item The file \verb|hello.o| is a binary file
+    \end{itemize}
+
+    \newpage
+
+    \item Linking Phase
+    \begin{itemize}
+        \item The linker combines multiple object files into a single executable object file
+        by resolving external references (functions from libraries).
+        \item For instance, the \verb|hello| program calls the \verb|printf()| function, which
+        is part of the \emph{standard C library} provided by every C compiler. The \verb|printf()|
+        function resides in a separate precompiled object file called \verb|printf.o|, which
+        is merged with our \verb|hello.o| program by the linker.
+    \end{itemize}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{CMP1}
+    \caption{The Compilation System in C}
+    \label{fig:compilation_phases}
+\end{figure}   
+}
+
+\subsection{Processor and Memory}
+{
+To understand what happens to our \verb|hello| program when we run it, we need
+to understand the hardware organization of a typical system.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.55]{SYS1}
+    \caption{Hardware Organization}
+    \label{fig:hardware_org}
+\end{figure}
+
+\subsubsection{Buses}
+Electrical conduits called \emph{buses} carry bytes of information back and forth between different components.
+They transfer fixed-size chunks of bytes known as \emph{words}. The number of bytes in a word is a
+fundamental system parameter that varies across different systems. Most systems today have word sizes of:
+\begin{enumerate}
+    \item 4 bytes or 32 bits
+    \item 8 bytes or 64 bits
+\end{enumerate}
+This is one of the differences between 32-bit and 64-bit systems. More specifically, the address bus's
+word size is a crucial factor in determining the number of addresses the CPU can access.
+
+\subsubsection{Input/Output (I/O) Devices}
+I/O devices are the system's connection to the external world. A simple system has at least: a keyboard and mouse for user input, a
+display for user output, and a disk drive for long-term storage. Each I/O device is connected to the I/O bus 
+by either a \emph{controller} or an \emph{adapter}.
+
+A controller is a chip set on the system's main printed circuit board (motherboard). While, an adapter is a card
+that plugs into a slot on the motherboard. Regardless of their different packaging, the purpose of
+each is to transfer information between the I/O bus and an I/O device.
+
+\subsubsection{Main Memory}
+The main memory is a temporary storage device. Physically,
+main memory consists of a collection of \emph{dynamic random access memory} (DRAM) chips.
+Memory is organised as a linear array of bytes, each with its own unique address. Furthermore,
+the size of data types in a C program vary. For example, on an x86-64 machine running Linux,
+data of type \verb|short| requires 2 bytes, types \verb|int| and \verb|float| 4 bytes, and
+types \verb|long| and \verb|double| 8 bytes.
+}
