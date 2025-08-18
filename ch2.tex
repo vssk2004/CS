@@ -1,0 +1,64 @@
+\section{\texorpdfstring{Representing and Manipulating \\ Information}{}}
+
+In isolation, a single bit is not very useful. When we group bits together, though,
+we can represent the elements of any finite set. For example, using a
+binary number system, we can use groups of bits to encode numbers.
+Here, we consider the three most important encodings:
+\begin{enumerate}
+    \item \emph{Unsigned} encoding: used to represent non-negative integers
+    \item \emph{Two's-complement} encoding: used to represent signed integers
+    \item \emph{Floating-point} encoding: used to represent real numbers
+\end{enumerate}
+Computers implement arithmetic operations with these different representations.
+However, the representations use a limited number of bits to encode a number, hence
+some operations can result in \emph{overflow} when the results are too large.
+For example, when the result of \verb|200 * 300 * 400 * 500| is calculated
+the result is \verb|-884901888|. Needless to say, the product of positive numbers
+is not negative. Other operations can result in \emph{precision errors}. For example,
+\verb|(3.14+1e20)-1e20| and \verb|3.14+(1e20-1e20)| evaluate to \verb|0| and \verb|3.14|
+respectively.
+
+Integers representations encode a small range of values, but do so precisely. While,
+floating-point representations encode a large range of values, but only approximately.
+By studying the actual number representations, we can understand the ranges
+of values that can be represented and the properties of the different arithmetic
+operations. This understanding is critical to writing programs that work correctly.
+
+
+\newpage
+
+
+\subsection{Information Storage}
+{
+The smallest addressable unit of memory, in most computers, is a \emph{byte}. A
+machine-level program views memory as a large array of bytes, referred to
+as virtual memory. Every byte of memory is identified by a unique number, known as its
+\emph{address}, and the set of all possible addresses is known as the \emph{virtual address space}.
+The virtual address space is just a conceptual image presented to the program as
+an array of bytes. In reality, it is a combination
+of DRAM, flash memory, disk storage, special hardware, and operating system software
+which provide this illusion.
+}
+
+\subsubsection{Hexadecimal Notation}
+{
+Converting a bit pattern into decimal is tedious. Instead, writing a bit pattern
+in hexadecimal is easier. The range of values a single byte can represent in binary
+is from \verb|00000000|\(_2\) to  \verb|11111111|\(_2\). In decimal, this range is
+from \verb|0|\(_{10}\) to \verb|255|\(_{10}\). To understand what it looks like in
+hexadecimal notation, the possible numbers needs to be understood.
+
+Hexadecimal means \emph{base-16}. The numbers use digits `0' through `9' along with characters
+`A' through `F' to represent 16 possible values (from 0 to 15). Therefore, the range 
+\verb|00000000|\(_2\) to \verb|11111111|\(_2\) is \verb|00|\(_{16}\) to \verb|FF|\(_{16}\).
+To elaborate, \verb|FF|\(_{16}\) \(= (15 \times 16^1) + (15 \times 16^0) = 255_{10}\).
+
+In C, numeric constants starting with \verb|0x| or \verb|0X| are interpreted as being in
+hexadecimal. The characters `A' through `F' may be written in either upper or
+lowercase. For example, the number FA1D37B\(_{16}\) may be written as \verb|0xFA1D37B|
+or \verb|0xfa1d37b| or with a mix of upper and lowercase characters.
+
+\ex{}{Convert the number \texttt{0x173A4C} into binary.}
+\sol{C = 12 = 1100, 4 = 0100, A = 10 = 1010, 3 = 0011, 7 = 0111, and 1 = 0001.
+Hence \texttt{0x173A4C} = \texttt{0001 0111 0011 1010 0100 1100}.}
+}

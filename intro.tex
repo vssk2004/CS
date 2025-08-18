@@ -162,4 +162,177 @@ Memory is organised as a linear array of bytes, each with its own unique address
 the size of data types in a C program vary. For example, on an x86-64 machine running Linux,
 data of type \verb|short| requires 2 bytes, types \verb|int| and \verb|float| 4 bytes, and
 types \verb|long| and \verb|double| 8 bytes.
+
+\subsubsection{Processor}
+The \emph{central processing unit} (CPU) is the engine that executes instructions stored in main memory.
+It is also referred to as the \emph{processor}. At its core is a word-size storage device (or \emph{register})
+called the \emph{program counter} (PC). At any point in time, the PC stores the address of (points to) some
+machine instruction in main memory. Needless to say, from start-up to shut-down, the CPU repeatedly executes
+the instruction pointed to by the program counter, then it updates the program counter to point to the next 
+instruction.
+
+A processor operates according to a simple instruction execution model, defined by its \emph{instruction set
+architecture}. The processor reads the instruction from memory pointed at by the program counter (PC),
+interprets the bits in the instruction, executes the operation in the instruction, and then updates the
+PC to point at the next instruction (may or may not be contiguous in memory to the instruction that was just executed).
+
+The instructions consist of a few simple operations revolving around main memory, \emph{register file}, and
+the \emph{arithmetic/logic unit} (ALU).The register file is a small storage device that consists of a collection 
+of word-size registers, each with its own unique name. The ALU computes new data and address values.
+The operations executed by the CPU are:
+\begin{enumerate}
+    \item Load: copy a byte or a word from main memory into a register, overwriting the previous contents of the register
+    \item Store: copy a byte or a word from a register to a location in main memory, overwriting the previous contents of that location
+    \item Operate: copy the contents of two registers to the ALU, perform an arithmetic operation on the two words, and 
+    store the result in a register, overwriting the previous contents of that register
+    \item Jump: extract a word from the instruction itself and copy that word into the program counter (PC), overwriting the previous value of the PC.
+\end{enumerate}
+
+\subsubsection{The \texttt{hello} Program's Execution}
+In essence, after the `\verb|./hello|' command is typed into the shell, the shell uses the operating system to load
+the program from the disk (storage) to the main memory using \emph{direct memory access} (DMA). Then, the CPU fetches 
+and executes instructions from main memory via the system bus. These instructions copy the bytes in the 
+``Hello, World! \verb|\n|'' string from memory to the register file, and from there to the display device, where
+they are displayed on the screen.
+}
+
+\subsection{Memory and Hierarchy}
+{
+Due to their size, larger storage devices are positioned further away from the CPU than smaller storage devices like registers.
+Hence, it take more time to access the information they store, making them slower. Accessing a bit in a register
+(which is extremely close to the CPU) is faster than accessing a bit in DRAM, which is physically farther.
+Furthermore, it is easier and cheaper to make processors run faster than it is to make main memory run faster.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{SRAM1}
+    \caption{Memory Hierarchy}
+    \label{fig:memory}
+\end{figure}
+
+This trade-off between speed and space is called the \emph{processor-memory gap}. To deal with this, system
+designers include smaller, faster storage devices called \emph{cache memory}. A typical modern system has 3 levels of cache:
+L1, L2, and L3 cache with L1 being the fastest and smallest and L3 being the largest and slowest. While L3 cache is slower
+than L2 and L1, it is still faster than main memory (DRAM).
+The cache memory is implemented using a hardware technology called \emph{static random access memory} (SRAM).
+}
+
+\subsection{Operating System and Hardware}
+{
+When the shell loaded and ran the \verb|hello| program, it did not access the keyboard, display, or main memory directly.
+Rather it relied on the services provided by the \emph{operating system}. In essence,
+the operating system is a layer of software interposed between the application program and
+the hardware.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{OS1}
+    \caption{Layered view of a computer system}
+    \label{fig:os1}
+\end{figure}
+
+\par\noindent
+The operating system (OS) has two primary purposes:
+\begin{enumerate}
+    \item to protect hardware from misuse by runaway applications
+    \item to provide applications with simple and uniform mechanisms for manipulating hardware devices (which are often complicated and wildly different)
+\end{enumerate}
+
+\par\noindent
+The operating system achieves both goals via the fundamental abstractions:
+\begin{enumerate}
+    \item files (abstraction of I/O devices, especially disk storage)
+    \item virtual memory (abstraction of main memory)
+    \item processes (abstraction of execution)
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{OS2}
+    \caption{Abstractions provided by the OS}
+    \label{fig:os2}
+\end{figure}
+
+\subsubsection{Processes}
+{
+A \emph{process} is the OS's abstraction for a running program.
+Multiple processes can run \emph{concurrently} on the same system. Here, concurrently means that the 
+instructions of one process are interleaved with the instructions of another process. A
+single CPU (uniprocessor system) can appear to execute multiple processes concurrently by having the
+processor switch among them. The operating system performs this interleaving with a mechanism
+known as \emph{context switching}.
+
+The operating system keeps track of all the state information (or context) that a process needs
+in order to run. At any time, a uniprocessor system can only execute the code for a single process.
+When the operating system decides to transfer control from
+the current process to some new process, it performs a context switch by saving
+the context of the current process, restoring the context of the new process, and
+then passing control to the new process.
+}
+
+\subsubsection{Threads}
+{
+Although we normally think of a process as having a single control flow, in modern
+systems a process can actually consist of multiple execution units, called \emph{threads},
+each running in the context of the process and sharing the same code and global
+data.
+}
+
+\newpage
+
+\subsubsection{Virtual Memory}
+{
+\emph{Virtual memory} is an abstraction that provides each process with the illusion that it has exclusive use
+of the main memory. Each process has the same uniform view of memory, which is known as its
+\emph{virtual address space}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{VM1}
+    \caption{Processes' virtual address space}
+    \label{fig:vm1}
+\end{figure}
+
+\par\noindent
+The virtual address space seen by each process consists of well-defined 
+areas, each with a specific purpose. The important areas are:
+\begin{itemize}
+    \item Program code and data
+    \item Heap
+    \item Shared libraries
+    \item Stack
+    \item Kernel virtual memory
+\end{itemize}
+The basic idea is to store the contents of a process's virtual memory on disk and then use the main memory as a cache
+for the disk.
+}
+
+\subsubsection{Files}
+{
+A \emph{file} is a sequence of bytes, nothing more and nothing less.
+Every I/O device, including disks, keyboards, displays, and even networks, is modeled as a file.
+All input and output in the system is performed by reading and writing files, using a
+small set of system calls known as Unix I/O.
+}
+}
+
+\subsection{Summary}
+{
+A computer system consists of hardware and systems software that cooperate
+to run application programs. Information inside the computer is represented as
+groups of bits that are interpreted in different ways, depending on the context.
+
+Processors read and interpret binary instructions that are stored in main mem-
+ory. Since computers spend most of their time copying data between memory, I/O
+devices, and the CPU registers, the storage devices in a system are arranged in a hi-
+erarchy, with the CPU registers at the top, followed by multiple levels of hardware
+cache memories, DRAM main memory, and disk storage.
+
+The \emph{kernel} is the portion of the operating system code that is always resident in memory.
+When an application program requires some action by the operating system, such as to read or write a file, it
+executes a special system call instruction, transferring control to the kernel.
+The operating system kernel serves as an intermediary between the application and the hardware.
+It provides three fundamental abstractions: (1) Files are abstractions for I/O devices. 
+(2) Virtual memory is an abstraction for both main memory and disks. (3) Processes are abstractions
+for the processor, main memory, and I/O devices.
 }
