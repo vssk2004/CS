@@ -61,4 +61,347 @@ or \verb|0xfa1d37b| or with a mix of upper and lowercase characters.
 \ex{}{Convert the number \texttt{0x173A4C} into binary.}
 \sol{C = 12 = 1100, 4 = 0100, A = 10 = 1010, 3 = 0011, 7 = 0111, and 1 = 0001.
 Hence \texttt{0x173A4C} = \texttt{0001 0111 0011 1010 0100 1100}.}
+
+An important takeaway from the example is that a hexadecimal number can be represented by 4 bits.
+For instance, consider the number \verb|0xF|. In decimal, it has the value \verb|15|. In binary,
+it is \verb|1111|.
+}
+
+\subsubsection{Data Size}
+{
+Computers and compilers support multiple data formats using different ways
+to encode data, such as integers and floating point, as well as different lengths.
+The C language supports multiple data formats for both integers and floating-point
+data.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llcc}
+    \toprule
+    \multicolumn{2}{c}{C declaration} & \multicolumn{2}{c}{Bytes} \\
+    \cmidrule(r){1-2} \cmidrule(l){3-4}
+    Signed & Unsigned & 32-bit & 64-bit \\
+    \midrule
+    \verb|char| &   \verb|unsigned char|  & 1 & 1 \\
+    \verb|short|        & \verb|unsigned short|  & 2 & 2 \\
+    \verb|int|        & \verb|unsigned|  & 4 & 4 \\
+    \verb|long|        & \verb|unsigned long|  & 4 & 8 \\
+    \verb|long long|        & \verb|unsigned long long|  & 8 & 8 \\
+    \verb|int8_t|        & \verb|uint8_t|  & 1 & 1 \\
+    \verb|int16_t|        & \verb|uint16_t|  & 2 & 2 \\
+    \verb|int32_t|        & \verb|uint32_t|  & 4 & 4 \\
+    \verb|int64_t|        & \verb|uint64_t|  & 8 & 8 \\
+    \verb|char *|        &                 & 4 & 8 \\
+    \verb|float|        &                 & 4 & 4 \\
+    \verb|double|        &                 & 8 & 8 \\
+    \bottomrule
+\end{tabular}
+\caption{Sizes of C data types on 32-bit and 64-bit architectures}
+\end{table}
+
+\par\noindent
+To avoid ambiguity arising from sizes and different compiler settings,
+ISO C99 introduced a class of data types where the data sizes are fixed
+regardless of compiler and machine settings. The data types are \verb|int8_t|, \verb|int16_t|,
+\verb|int32_t|, and \verb|int64_t|. These are stored in the \verb|<stdint.h>| header file.
+}
+
+\subsubsection{Addressing and Byte Ordering}
+{
+In essentially all machines, a multi-byte object is stored as a contiguous sequence of bytes.
+It is stored along with the address of the starting byte. For ordering the bytes, there are
+two commonly used conventions.
+
+To understand the conventions, consider the following example. Suppose the variable
+\verb|x| of type \verb|int| is storing the value \verb|0x01234567| at the address \verb|0x100|.
+The ordering of the bytes from the address \verb|0x100| is one of:
+
+\begin{center}
+\begin{tikzpicture}
+
+% --- size controls ---
+\pgfmathsetmacro{\W}{1.7}  % box width
+\pgfmathsetmacro{\H}{0.8}  % box height
+\def\n{4}                  % number of boxes
+
+% horizontal lines (above and below)
+\draw (-1.5,\H) -- (\n*\W+1.5,\H);
+\draw (-1.5,0) -- (\n*\W+1.5,0);
+
+% left and right "..." markers
+\node at (-0.7,0.5*\H) {$\cdots$};
+\node at (\n*\W+0.7,0.5*\H) {$\cdots$};
+
+% draw boxes + values + addresses
+\foreach [count=\i from 0] \addr/\val in {0x100/01,0x101/23,0x102/45,0x103/67}{
+  \pgfmathsetmacro{\x}{\i*\W}
+  % blue box
+  \draw[fill=cyan!30] (\x,0) rectangle ++(\W,\H);
+  % value inside box
+  \node at (\x+0.5*\W,0.5*\H) {\val};
+  % address label on top
+  \node[above] at (\x+0.5*\W,\H) {\addr};
+}
+
+\node at (3.5,2.1*\H) {Big Endian};
+
+\end{tikzpicture}
+
+\vspace{5mm}
+
+\begin{tikzpicture}
+
+% --- size controls ---
+\pgfmathsetmacro{\W}{1.7}  % box width
+\pgfmathsetmacro{\H}{0.8}  % box height
+\def\n{4}                  % number of boxes
+
+% horizontal lines (above and below)
+\draw (-1.5,\H) -- (\n*\W+1.5,\H);
+\draw (-1.5,0) -- (\n*\W+1.5,0);
+
+% left and right "..." markers
+\node at (-0.7,0.5*\H) {$\cdots$};
+\node at (\n*\W+0.7,0.5*\H) {$\cdots$};
+
+% draw boxes + values + addresses
+\foreach [count=\i from 0] \addr/\val in {0x100/67,0x101/45,0x102/23,0x103/01}{
+  \pgfmathsetmacro{\x}{\i*\W}
+  % blue box
+  \draw[fill=cyan!30] (\x,0) rectangle ++(\W,\H);
+  % value inside box
+  \node at (\x+0.5*\W,0.5*\H) {\val};
+  % address label on top
+  \node[above] at (\x+0.5*\W,\H) {\addr};
+}
+
+\node at (3.5,2.1*\H) {Little Endian};
+
+\end{tikzpicture}
+\end{center}
+
+\par\noindent
+In big endian, the bytes starting from the address from \verb|0x100| to \verb|0x103| store the bits (\verb|0000 0001|),
+(\verb|0010 0011|), (\verb|0100 0101|), and (\verb|0110 0111|) respectively. In little endian, the bytes starting
+from \verb|0x100| to \verb|0x103| store the bits (\verb|0110 0111|), (\verb|0100 0101|), (\verb|0010 0011|),
+and (\verb|0000 0001|) respectively.
+
+The convention where the least significant byte comes first is called \emph{little endian}. The convention 
+where the most significant byte comes first is called \emph{big endian}.
+
+Modern processor chips are \emph{bi-endian}. This means that they can be configured to operate in either little
+or big endian modes. However, byte ordering becomes fixed once a particular operating system is chosen.
+For example, iOS, Android, and Windows (x86) machines operate in little-endian mode.
+}
+
+\newpage
+
+\subsubsection{Boolean Algebra}
+{
+There are four fundamental opertions in Boolean Algebra:
+\begin{enumerate}
+  \item \verb|NOT| denoted by \(\sim\) or \(\neg\)
+  \item \verb|OR| denoted by \(\lor\)
+  \item \verb|EXCLUSIVE-OR| denoted by \(\oplus\)
+  \item \verb|AND| denoted by \(\land\)
+\end{enumerate}
+\par\noindent
+In C, the corresponding logical operators are denoted:
+\begin{enumerate}
+  \item \verb|NOT| = \(!\)
+  \item \verb|OR| = \(||\)
+  \item \verb|AND| = \(\&\&\)
+\end{enumerate}
+\par\noindent
+The four Boolean operations can be extended onto \emph{bit vectors}, a string
+of zeros and ones of some fixed length \(n\). Let \(a\) and \(b\) denote bit
+vectors \([a_0, a_1, \dots, a_{n-1}]\) and \([b_0, b_1, \dots, b_{n-1}]\).
+We can define logical operations over these bit vectors such that for
+any operation \(k\), the bit vector \(a \ k \ b\) has length \(n\) and
+the \(i^{th}\) element equals \(a_i \ k \ b_i\), for \(0 \leq i < n\).
+
+\ex{}{Consider the bit vectors \(a = 0110\) and \(b = 1100\). Find the result of
+the four operations on these bit vectors.}
+\sol{\[\begin{array}{cccc}
+  \begin{array}{c}
+    \ \ \ \ \ 0110 \\[-2pt]
+    \& \& \ 1100 \\ \hline
+    \ \ \ \ \ 0100
+  \end{array}
+  &
+  \begin{array}{c}
+    \ \ \ 0110 \\[-2pt]
+    || \ 1100 \\ \hline
+    \ \ \ 1110
+  \end{array}
+  &
+  \begin{array}{c}
+    \ \ \ 0110 \\[-2pt]
+    \oplus \ 1100 \\ \hline
+    \ \ 1010
+  \end{array}
+  &
+  \begin{array}{c}
+    ! \ 1100 \\ \hline
+    \ \ 0011
+  \end{array}
+\end{array}
+\]}
+}
+
+\subsubsection{Bit-Level Operations}
+{
+C supports bitwise Boolean operations. These operations can be applied to any ``integral'' data
+type. Here are some examples of expression evaluation for data type \verb|char|:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.5]{BLO}
+\end{figure}
+
+One of the uses of bitwise Boolean operations is to swap two numbers. Generally,
+a temporary variable is created to swap two numbers, but using XOR eliminates that need.
+There is no performance advantage to this way of swapping; it is merely intellectual
+amusement as modern compilers usually optimize a normal swap with a temporary
+variable just as efficiently.
+
+\begin{lstlisting}[language=C]
+  // Function to swap numbers a = 5 and b = 9 using XOR
+  void swap_nums(int *a, int *b)
+  {
+      *b = *a ^ *b;  
+      /* a = 5 = 0101 and b = 9 = 1001
+        b = a ^ b = 0101 ^ 1001 = 1100 = 12 */
+
+      *a = *a ^ *b;
+      /* b is now 12 = 1100, hence we do
+        a = 0101 ^ 1100 = 1001 = 9 */
+
+      *b = *a ^ *b;
+      /* Now b = a ^ b = 1001 ^ 1100 = 0101 = 5 */
+  }
+\end{lstlisting}
+
+Another important use of bitwise Boolean operations is to implement \emph{masking}
+operations. This concept is best demonstrated with an example. Consider \(x =\)\verb|0x89ABCDEF|,
+and the \emph{mask} \verb|0xFF|. Now, the bit-level operation \(x \; \&\) \verb|0xFF| will yield
+\verb|0x000000EF|, the least significant byte of \(x\).
+}
+
+\subsubsection{Logical Operations}
+{
+As aforementioned, C provides the following logical operators:
+\begin{enumerate}
+  \item \verb|NOT| = \(!\)
+  \item \verb|OR| = \(||\)
+  \item \verb|AND| = \(\&\&\)
+\end{enumerate}
+These can easily be confused with the bit-level operations, but their behavior is quite different.
+The logical operations treat any non-zero argument as representing true and argument 0 as representing false.
+They return either 1 or 0, indicating a result of either true or false, respectively.
+
+\begin{center}
+\begin{tabular}{|c|c|p{5cm}|}
+\hline
+\textbf{Operator} & \textbf{Description} & \textbf{Example} \\ \hline
+\texttt{\&\&} & AND & x=6, y=3 \newline x\(<\)10 \&\& y\(>\)1 \newline Returns True \\ \hline
+\texttt{||} & OR & x=6, y=3 \newline x==5 \(||\) y==5 \newline Returns False \\ \hline
+\texttt{!} & NOT & x=6, y=3 \newline !(x==y) \newline Returns True \\ \hline
+\end{tabular}
+\end{center}
+
+One of the most important applications of logical operators is code safety. For example,
+consider the fraction \(\frac{5}{a}\) where \(a\) is an integer. If we want \(\frac{5}{a}\)
+to be defined, then \(a \not= 0\) must be true. If the fraction \(\frac{5}{a}\) is used
+in an expression to control the landing trajectory of a multi-billion dollar space
+exploration rover, then it is probably wise to check whether \(a = 0\). This can be done,
+in C, with the expression \(a \; \&\& \; \frac{5}{a}\). In C, the compiler does not
+evaluate the second argument if the result of an expression can be determined
+by evaluating the first argument. This expression will ensure that division by zero
+never happens. Similarly, the expression p \&\& *p++ will never cause the
+dereferencing of a null pointer.
+}
+
+\subsubsection{Bitwise Shift Operations}
+{
+C provides a set of shift operations for shifting bit patterns to the left and to the right.
+\begin{enumerate}
+  \item Left Shift (\verb|<<|)
+  \begin{itemize}
+    \item The expression \verb|x << k| yields a value with the bit representation
+    of \([x_{w-k-1}, x_{w-k-2}, \dots, x_0, 0, 0, \dots, 0]\)
+    \item The bit pattern of \verb|x| is shifted \verb|k| bits to the left
+    \item Consider an 8-bit argument \verb|x = [01100011]|. If \verb|k| is 4, then \newline 
+    \verb|x << 4 =| \texttt{[0011\textit{0000}]}
+    \item An important property to remember is that shift operations are not associative;
+    \verb|x << j << k| is \verb|(x << j) << k|, not \verb|(x << k) << j|
+  \end{itemize}
+
+  \item Right Shift (\verb|>>|)
+  \begin{itemize}
+    \item There are two different kinds of right shift: logical and arithmetic
+    \item Logical
+    \begin{itemize}
+      \item A logical right shift fills the left end with k zeros, giving a result
+      \verb|x >> k =| \([0, 0, \dots, 0, x_{w-1}, x_{w-2}, \dots, x_k]\)
+      \item Consider an 8-bit argument \verb|x = [10010101]|. If \verb|k| is 4, then
+      \verb|x >> 4 =| \texttt{[\textit{0000}1001]}
+    \end{itemize}
+    \item Arithmetic
+    \begin{itemize}
+      \item An arithmetic right shift fills the left end with k repetitions of the
+	  most significant bit, giving a result \newline \verb|x >> k =| \([x_{w-1}, x_{w-1}, \dots, x_{w-1}, x_{w-2}, \dots, x_k]\)
+	  \item Consider an 8-bit argument \verb|x = [10010101]|. If \verb|k| is 4, then
+      \verb|x >> 4 =| \texttt{[\textit{1111}1001]}
+	  \item Now, consider an 8-bit argument \verb|x = [01100011]|. If \verb|k| is 4, then
+      \verb|x >> 4 =| \texttt{[\textit{0000}0110]}
+    \end{itemize}
+  \end{itemize}
+\end{enumerate}
+}
+
+
+\newpage
+
+
+\subsection{Integer Representations}
+
+\subsubsection{Integral Data Types}
+{
+C supports a variety of integral data types. Each type specifies a size with the keyword used.
+For instance, \verb|char| is 1 byte, \verb|short| is 2 bytes, \verb|int| is 4 bytes, and \verb|long| is
+8 bytes (on a 64-bit architecture). Furthermore, there are signed and unsigned types for
+each of the data types. The following figure list the integral data types in C.
+
+
+\begin{figure}[H]
+\centering
+\scalebox{0.925}{
+\begin{tabular}{lrr}
+\toprule
+\textbf{C data type} & \textbf{Minimum} & \textbf{Maximum} \\
+\midrule
+{[signed] char} & $-128$ & $127$ \\
+unsigned char & $0$ & $255$ \\
+\addlinespace
+short & $-32,768$ & $32,767$ \\
+unsigned short & $0$ & $65,535$ \\
+\addlinespace
+int & $-2,147,483,648$ & $2,147,483,647$ \\
+unsigned & $0$ & $4,294,967,295$ \\
+\addlinespace
+long & $-9,223,372,036,854,775,808$ & $9,223,372,036,854,775,807$ \\
+unsigned long & $0$ & $18,446,744,073,709,551,615$ \\
+\addlinespace
+int32\_t & $-2,147,483,648$ & $2,147,483,647$ \\
+uint32\_t & $0$ & $4,294,967,295$ \\
+\addlinespace
+int64\_t & $-9,223,372,036,854,775,808$ & $9,223,372,036,854,775,807$ \\
+uint64\_t & $0$ & $18,446,744,073,709,551,615$ \\
+\bottomrule
+\end{tabular}}
+\caption{Ranges for C integral data types for 64-bit programs}
+\end{figure}
+
+\nt{Both C and C++ support signed (the default) and unsigned numbers. Python and Java support only signed numbers.}
 }
