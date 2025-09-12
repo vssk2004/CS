@@ -252,7 +252,16 @@ the four operations on these bit vectors.}
 \subsubsection{Bit-Level Operations}
 {
 C supports bitwise Boolean operations. These operations can be applied to any ``integral'' data
-type. Here are some examples of expression evaluation for data type \verb|char|:
+type. Consider the following example to understand how they work.
+
+\begin{lstlisting}[language=C]
+	int a = 5; // Binary: 0101
+	int b = 3; // Binary: 0011
+	int result = a & b; // result is 0001
+	printf("%d", result); // Output: 1
+\end{lstlisting}
+
+Here are some examples of expression evaluation for data type \verb|char|:
 
 \begin{figure}[H]
   \centering
@@ -266,20 +275,20 @@ amusement as modern compilers usually optimize a normal swap with a temporary
 variable just as efficiently.
 
 \begin{lstlisting}[language=C]
-  // Function to swap numbers a = 5 and b = 9 using XOR
-  void swap_nums(int *a, int *b)
-  {
-      *b = *a ^ *b;  
-      /* a = 5 = 0101 and b = 9 = 1001
-        b = a ^ b = 0101 ^ 1001 = 1100 = 12 */
+// Function to swap numbers a = 5 and b = 9 using XOR
+void swap_nums(int *a, int *b)
+{
+	*b = *a ^ *b;  
+	/* a = 5 = 0101 and b = 9 = 1001
+	b = a ^ b = 0101 ^ 1001 = 1100 = 12 */
 
-      *a = *a ^ *b;
-      /* b is now 12 = 1100, hence we do
-        a = 0101 ^ 1100 = 1001 = 9 */
+	*a = *a ^ *b;
+	/* b is now 12 = 1100, hence we do
+	a = 0101 ^ 1100 = 1001 = 9 */
 
-      *b = *a ^ *b;
-      /* Now b = a ^ b = 1001 ^ 1100 = 0101 = 5 */
-  }
+	*b = *a ^ *b;
+	/* Now b = a ^ b = 1001 ^ 1100 = 0101 = 5 */
+}
 \end{lstlisting}
 
 Another important use of bitwise Boolean operations is to implement \emph{masking}
@@ -336,6 +345,21 @@ C provides a set of shift operations for shifting bit patterns to the left and t
     \item An important property to remember is that shift operations are not associative;
     \verb|x << j << k| is \verb|(x << j) << k|, not \verb|(x << k) << j|
   \end{itemize}
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+
+int main(int argc, char *argv[])
+{
+    unsigned int num = 5; // Binary: 0000 0101
+    unsigned int result = num << 2;
+	// Shift left by 2 positions
+
+    printf("Original: %u (Binary: 0000 0101)\n", num);
+    printf("Shifted: %u (Binary: 0001 0100)\n", result); // Result: 20
+
+    return 0;
+}	
+\end{lstlisting}
 
   \item Right Shift (\verb|>>|)
   \begin{itemize}
@@ -357,11 +381,25 @@ C provides a set of shift operations for shifting bit patterns to the left and t
       \verb|x >> 4 =| \texttt{[\textit{0000}0110]}
     \end{itemize}
   \end{itemize}
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+
+int main(int argc, char *argv[])
+{
+    unsigned int num_unsigned = 20; // Binary: 0001 0100
+    unsigned int result_unsigned = num_unsigned >> 2;
+	// Shift right by 2 positions
+
+	printf("Unsigned Original: %u (Binary: 0001 0100)\n",
+	num_unsigned);
+    printf("Unsigned Shifted: %u (Binary: 0000 0101)\n",
+	result_unsigned); // Result: 5
+
+	return 0;
+}
+\end{lstlisting}
 \end{enumerate}
 }
-
-
-\newpage
 
 
 \subsection{Integer Representations}
@@ -376,7 +414,7 @@ each of the data types. The following figure list the integral data types in C.
 
 \begin{figure}[H]
 \centering
-\scalebox{0.925}{
+\scalebox{0.875}{
 \begin{tabular}{lrr}
 \toprule
 \textbf{C data type} & \textbf{Minimum} & \textbf{Maximum} \\
@@ -404,4 +442,254 @@ uint64\_t & $0$ & $18,446,744,073,709,551,615$ \\
 \end{figure}
 
 \nt{Both C and C++ support signed (the default) and unsigned numbers. Python and Java support only signed numbers.}
+}
+
+\newpage
+
+\subsubsection{Unsigned and Two's Complement Numbers}
+{
+Here, two functions need to be defined to proceed with analysis.
+
+\dfn{Binary to Unsigned}{A function to convert binary numbers into unsigned numbers: \[B2U_w(X) = \sum_{i=0}^{w-1} x_i \cdot 2^i\]
+Consider, \(X = 1010\). To convert this into an unsigned number, we simply multiply the value in the
+bit vector to the corresponding power of 2. \(X = 1010 = (1 \times 2^3) + (0 \times 2^2) + (1 \times 2^1) + (0 \times 2^0) = 10.\)}
+
+\dfn{Binary to Two's Complement}{A function to convert binary numbers into two's complement numbers: \[B2T_w(X) =
+-x_{w-1} \cdot 2^{w-1} \sum_{i=0}^{w-2} x_i \cdot 2^{i}\]
+Consider,  \(X = 1010\). To convert this into a two's complement number, we simply multiply the value of the leading bit
+with \(-2^{w-1}\) and add the rest of the value. \(X = 1010 = (1 \times -2^3) + (0 \times 2^2) + (1 \times 2^1) + (0 \times 2^0)
+= -8 + 2 = -6.\)}
+
+\ex{Unsigned Maximum and Minimum Values}{
+Suppose that a variable of type \texttt{unsigned short} has been declared. What are the maximum and minimum values it can take? \\[0.5em]
+A variable of type \texttt{short} takes up 2 bytes of memory and thus has 16 bits to work with. With 16 bits the maximum value
+is \texttt{11111111 11111111\(_2\)} or \texttt{FF FF\(_{16}\)} or \texttt{65535\(_{10}\)} and the minimum value is
+\texttt{00000000 00000000\(_2\)} or \texttt{00 00\(_{16}\)} or \texttt{0\(_{10}\)}.}
+
+\ex{Two's Complement Maximum and Minimum Values}{
+Suppose that a variable of type \texttt{short} has been declared. What are the maximum and minimum values it can take? \\[0.5em]
+A variable of type \texttt{short} takes up 2 bytes of memory and thus has 16 bits to work with. With 16 bits the maximum value
+is \texttt{01111111 11111111\(_2\)} or \texttt{7F FF\(_{16}\)} or \texttt{32767\(_{10}\)} and the minimum value is
+\texttt{10000000 00000000\(_2\)} or \texttt{80 00\(_{16}\)} or \texttt{-32768\(_{10}\)}.}
+
+\thm{Maximum and Minimum Values}{Suppose \(T_{min}\) and \(T_{max}\) are the minimum and maximum
+two's complement values respectively. Suppose \(U_{min}\) and \(U_{max}\) are the minimum and maximum
+unsigned values respectively.\\[0.5em]
+If a variable has \(w\) bits of space, then:
+\begin{enumerate}
+	\item \(T_{min} = -2^{w-1}\)
+	\item \(T_{max} = 2^{w-1} - 1\)
+	\item \(U_{min} = 0\)
+	\item \(U_{max} = 2^w - 1\)
+\end{enumerate}}
+
+\ex{Maximum and Minimum Values of an \texttt{int}}{A variable of type \texttt{int} takes up 4 bytes of space.
+Hence, it has 32 bits to work with (\(w = 32\)). Therefore, \(T_{min} = -2^{32 -1} = -2^{31} = -2,147,483,648\)
+and \(T_{max} = 2^{w-1} - 1 = 2^{31} - 1 = 2,147,483,647\).\\[0.5em]
+A result outside these boundaries will cause an overflow.}
+
+If a comparison operator is used, then \emph{extreme caution} is necessary. Why?
+Consider the unsigned int 0 and the two's complement int 1. Here, the two's complement int is \emph{type cast}
+to an unsigned int, and then the comparison takes place. Here, the answer makes sense; \(1 > 0\).
+
+However, what if we compare an unsigned int 0 and the two's complement int -1? The type conversion
+means that the two's complement number is interpreted as an unsigned int. Consider a variable type
+occupying 1 byte with variables \verb|a=0| and \verb|b=-1|, where \verb|unsigned variable a = 0000| and
+\verb|signed variable b = 1111|. When \verb|b| gets type cast to an unsigned int, the value becomes
+\verb|b=1111=15|. The comparison then returns \verb|b > a|, which would be baffling to an uninformed person.
+
+An important takeaway from the example above is the fact that the conversion between signed and unsigned
+numbers in C follows 3 basic rules:
+\begin{enumerate}
+	\item Signed is converted to unsigned
+	\item Bit pattern is \emph{preserved}
+	\item Bit pattern is \emph{reinterpreted}
+\end{enumerate}
+
+Now, we consider the addition operation on unsigned and two's complement integers. Consider the following
+with addition of two unsigned integers:
+
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+
+int main()
+{
+	char a = 250;
+	char b = 10;
+	char result = a+b;
+
+	printf("%d\n", result); // Output: 4 
+	return 0;
+}
+\end{lstlisting}
+
+Why is the answer 4? Should it not be 260? No, the answer is correct. When a variable of type \verb|char| is
+declared, it is allocated 1 byte in memory. Therefore, the maximum value that can be stored for an
+unsigned integer is 255 (\(2^8 - 1\)). When the operation is carried out, the answer is 260 which is out of
+bounds for 8 bits; in binary, (\verb|1111 1010|) \(+\) (\verb|0000 1010|) \(=\) \verb|1 0000 0100| which requires
+\(w+1 = 9\) bits. However, a variable of type \verb|char| is a storage box with only 8 bits allocated, hence
+the \(w+1^{th}\) bit is truncated and the answer is whatever is leftover.
+
+\newpage
+
+Next, consider addition of an unsigned and a two's complement integer:
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+
+int main()
+{
+    char a = 250;
+    char b = -10;
+    char result = a+b;
+
+    printf("%d\n", result); // Output: -16
+    return 0; 
+}
+\end{lstlisting}
+When an operation is performed between an unsigned and a two's 
+complement integer, the unsigned integer is type cast to a two's complement integer. Here too, an overflow occurs
+as \verb|250 = 1111 1010| is considered \verb|-6| due to two's complement interpreation. Furthermore, 
+\verb|-10 = 1111 0110|. Adding them yields, \verb|1 1111 0000|, but the additional bit is truncated and the
+answer is two's complement integer \verb|1111 0000| = \verb|-16|.
+
+The same logic applies to unsigned and two's complement multiplication. In essence, when
+two \(w\) bit numbers are multiplied, the space necessary to fit them is approximately
+\(2w\) bits (depending on the type of the operand). Therefore, the answer is truncated
+at \(w\) bits and the answer has \(w\) bits.
+
+The most important takeaway from this analysis is the fact that C is limited in 
+its capability to represent integers. The range depends on the type of variable
+declared, but a range does exist. If this range is exceeded, \emph{integer overflow}
+is said to have occurred, and the values \emph{wrap around}. Being aware of this limitation
+is crucial because it can prevent crashes, not only system crashes but real-life crashes too.
+}
+
+\newpage
+
+\subsection{Real Number Representations}
+
+\subsubsection{Fractional Binary Numbers}
+{
+Firstly, consider the representation of a real number in decimal notation:
+\[d_m \ d_{m-1} \ \dots \ d_1 \ d_0 \ \textbf{.} \ d_{-1} \ d_{-2} \ \dots \ d_{-n+1} \ d_{-n}\]
+Here, \(n \in \IN^+\) and \(m \in \IN^+\). Furthermore, \(d_m = 10^m\) and \(d_{-n} = 10^{-n}\).
+Similarly, the binary notation for fractional numbers is:
+\[b_m \ b_{m-1} \ \dots \ b_1 \ b_0 \ \textbf{.} \ b_{-1} \ b_{-2} \ \dots \ b_{-n+1} \ b_{-n}\]
+Here, \(n \in \IN^+\) and \(m \in \IN^+\). Furthermore, \(b_m = 2^m\) and \(b_{-n} = 2^{-n}\). To
+visualise, consider the following diagram:
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=0.7]{FBR}
+	\caption{Fractional binary representation}
+\end{figure}
+
+\ex{}{What is the binary representation of \(5.75\)?\\[0.5em]
+It should be evident that \(5.75 = \) \texttt{101.11}\(_2\)}
+
+\noindent
+While binary fractional numbers exist, they are limited in their capability to represent
+numbers.
+\begin{enumerate}
+	\item Limitation: binary fractional numbers can only represent number of the form \(x \div 2^k\),
+	where \(x \in \RN\) and \(k \in \IN^+\). Other rational numbers have repeating bit representations.
+	For example, consider the rational fraction \(\frac{1}{3}\). In binary, this would be
+	\verb|0.101010101...|
+	\item Limitation: Trade-off between the left and right side of the binary point due to the
+	availability of only \(w\) bits
+\end{enumerate}
+}
+
+\subsubsection{Floating Point Numbers}
+{
+Up until 1985, floating point numbers were not widely used because of the lack of a standard representation.
+Different systems employed different representations of numbers. However, the introduction of the IEEE (Institute
+of Electrical and Electronics Engineers) Standard 754 addressed this problem and introduced a standard way
+to represent real numbers.
+
+\dfn{Floating Point Number}{The numerical form of a floating point number is:
+\[(-1)^s \ M \ 2^E\]
+where, \(s\) is the sign bit, \(M\) is the mantissa, and \(E\) is the exponent.}
+
+In binary, if a real number is represented using 4 bytes, then it looks like:
+\begin{center}
+	\verb|0 00000000 00000000000000000000000|
+	\verb|[Sign (1 bits)] [Exponent (8 bits)] [Mantissa (23 bits)]|
+\end{center}
+
+\newpage
+
+\noindent
+\textbf{Step 1: Determine Sign Bit}
+
+\begin{itemize}
+    \item 99.888 is positive $\Rightarrow$ Sign bit = \textbf{0}
+\end{itemize}
+
+\vspace{1em}
+
+\noindent
+\textbf{Step 2: Convert Integer and Fractional Parts to Binary}
+
+\begin{itemize}
+    \item Integer part: $99_{10} = 1100011_2$
+    \item Fractional part: $0.888_{10}$:
+    \begin{align*}
+        0.888 \times 2 &= 1.776 \quad (\textbf{1}) \\
+        0.776 \times 2 &= 1.552 \quad (\textbf{1}) \\
+        0.552 \times 2 &= 1.104 \quad (\textbf{1}) \\
+        0.104 \times 2 &= 0.208 \quad (0) \\
+        0.208 \times 2 &= 0.416 \quad (0) \\
+        0.416 \times 2 &= 0.832 \quad (0) \\
+        0.832 \times 2 &= 1.664 \quad (\textbf{1}) \\
+        0.664 \times 2 &= 1.328 \quad (\textbf{1}) \\
+        0.328 \times 2 &= 0.656 \quad (0) \\
+        0.656 \times 2 &= 1.312 \quad (\textbf{1}) \\
+        0.312 \times 2 &= 0.624 \quad (0) \\
+        0.624 \times 2 &= 1.248 \quad (\textbf{1}) \\
+        &\vdots
+    \end{align*}
+    \item So: $99.888_{10} \approx 1100011.111000110101\ldots_2$
+\end{itemize}
+
+\vspace{1em}
+
+\noindent
+\textbf{Step 3: Normalize}
+
+\begin{itemize}
+    \item Move binary point left 6 places: \\
+    $1100011.11100011\ldots = 1.10001111100011\ldots \times 2^6$
+    \item Normalized binary: $1.100011111000110101\ldots \times 2^6$
+\end{itemize}
+
+\vspace{1em}
+
+\noindent
+\textbf{Step 4: Determine Exponent (with Bias)}
+
+\begin{itemize}
+    \item Actual exponent: $6$
+    \item Biased exponent: $6 + 127 = 133$ (Bias = 127 for single precision)
+    \item $133_{10} = 10000101_2$
+\end{itemize}
+
+\vspace{1em}
+
+\noindent
+\textbf{Step 5: Mantissa (Significand)}
+
+\begin{itemize}
+    \item Drop leading 1 from normalized value:
+    \item Mantissa = $10001111100011010100001$ (first 23 bits)
+\end{itemize}
+
+\vspace{1em}
+
+\noindent
+\textbf{Step 6: Assemble Final IEEE 754 Representation}
+
+\[\text{Sign bit} = 0\]
+\[\text{Exponent} = 10000101\]
+\[\text{Mantissa} = 10001111100011010100001\]
+\[\Rightarrow \boxed{0\ 10000101\ 10001111100011010100001}\]
 }

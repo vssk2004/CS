@@ -1,0 +1,365 @@
+\section{C, Computers, and Programs}
+
+\subsection{Programs and Programming}
+{
+A \emph{program} is a description of a set of rules for manipulating information, written in a
+\emph{programming language} in which the meaning of each statement is unambiguously specified.
+Hundereds of programming languages have been developed until now. All of them are
+different, each with idiosyncrasies, strengths and weaknesses.
+
+Some programming languages are suited to data analysis, others are suited to control real-time systems, still
+others have been developed for telecommunications. Despite this variance, programming languages
+share many commonalities, and can be categorised into four classes (paradigms):
+\begin{enumerate}
+    \item Procedural Languages: in a procedural language, the computation to be performed is
+    described in the order in which it is to be carried out, usually as procedures or functions
+    \item Object-Oriented Languages: in an object-oriented language, a program is treated as a group of 
+    objects composed of data and program elements, known as attributes and methods
+    \item Functional Languages: in a functional language, computations are described almost
+    exclusively in terms of functions --- reusable module of code that produces outputs based
+    on its inputs
+    \item Logical Languages: in a logic-based language, rules and facts are stated, and the systems
+    uses an inference engine based on formal logic to derive a set of results
+\end{enumerate}
+
+C is a member of the family of procedural languages. It was developed by Brian Kernighan and Dennis
+Ritchie, two researchers at Bell Laboratories in the United States. Their popular book 
+``The C Programming Language'' is considered a classic in the field of computer science.
+}
+
+\newpage
+
+\subsection{Revisiting the \texttt{hello.c} Program}
+{
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+
+int main(int argc, char *argv[])
+{
+    printf("Hello World!\n");
+    /* Prints "Hello World!"*/
+    return 0;
+}
+\end{lstlisting}
+
+Until now, the implementation details were not discussed, but now we understand the components of the code.
+Firstly, the text between \verb|/*| and \verb|*/| pair is discarded by the compiler; it is a \emph{comment}.
+Comments can be placed at almost any point in a program and help the reader understand what the code does.
+
+Secondly, the \emph{preprocessor directive} \verb|#include <stdio.h>| needs to be understood. The
+text inside the angular brackets is a header file: a file which stores code necessary for input 
+and output. The compiler inserts the code stored in header file \verb|stdio.h| directly into the program.
+
+Finally, the \verb|int main| function is the first function the compiler executes.
+When it is declared (created), it must be declared with its output type (\verb|int| in this case).
+This is precisely what the \verb|return 0| statement does. If the program runs without errors,
+it returns 0, but if there are errors, then it terminates with a non-zero value.
+
+Most, if not all, programs contain the following components:
+\begin{enumerate}
+    \item Comments, which help readers understand the program
+    \item Declarations, which list variables in the program for the compiler
+    \item Assignment Statements, which assign values to variables
+    \item Control Structures, which direct the flow of execution
+    \item I/O Statements, which get values into and out of the program
+\end{enumerate}
+}
+
+\subsection{Identifiers}
+{
+An \emph{identifier} is a name used to represent a value. There are certain rules on how to form
+valid identifiers:
+\begin{enumerate}
+    \item Must begin with a letter or an underscore character
+    \item Can use any combination of letters, digits, and underscore
+    \item Cannot contain any other characters
+\end{enumerate}
+For example, \verb|skibidi|, \verb|avengers|, \verb|_kind_of_mid|, and \verb|thor_is_number_1| are all
+valid identifiers. However, \verb|95mcqueen|, \verb|bad-boys|, and \verb|#awesome| are not valid identifiers.
+While we are free to use any name for an identifier, it is good practice and recommended to use meaningful
+names which reflect the nature of the value they represent.
+
+There is a set of words which cannot used as variable names because they are reserved by the
+compiler due to their significance. For example, a variable cannot be named \verb|int| or \verb|while|.
+These are called \emph{reserved words}.
+}
+
+\subsection{Constants}
+{
+Some numbers used in programs are \emph{constants} --- values that do not and should not change.
+C offers a useful facility to declare these; \verb|#define|.
+\begin{lstlisting}[language=C]
+    #define SEC_PER_MIN 60
+    #define KM_PER_MILE 1.609
+    #define EXAM_PERCENTAGE 60
+\end{lstlisting}
+Constants defined like this are called \emph{symbolic constants}. Note that semicolons should NOT
+be used when defining symbolic constants. Defining constants this way is extremely useful. Consider
+a scenario where a person manually types 70 everytime they need to convert minutes into seconds.
+Assume the program contains over 500 lines of code. When the person realises their mistake and goes
+to correct it, the process is going to be tedious to say the least. Therefore, it is best to employ
+symbolic constants for most fixed values in programs, as they facilitate subsequent modifications.
+}
+
+\subsection{Variables}
+{
+The values that are manipulated in a program are called \emph{variables}. In mathematics, variables
+represent unknown but fixed quantities. In a program, variables represent values that change.
+
+Consider the statement \verb|sum = sum + next|. In mathematics, we would conclude that the value of
+the variable \verb|next| is 0. However, the statement means something different in the context of a
+program. It is a directive that means ``take the current value stored in the variable \verb|sum|,
+add it to the current value of the variable \verb|next|, and then store the result back in \verb|sum|.''
+
+Combinations of variables and constants are calculated as \emph{expressions}, and their values
+are stored into the same or other variables using \emph{assignment statements}. For example,
+\begin{lstlisting}[language=C]
+    miles = km/KM_PER_MILE;
+    nitems = nitems + 1;
+\end{lstlisting}
+
+It should be noted that semicolons are used to terminate statements. This tells the C compiler where
+one statement ends and the next begins.
+
+A common misconception is that declaring a variable causes a value
+to be assigned to the variable. The declaration only indicates that a
+variable exists to the compiler, it does not give it any particular value. That
+must be done with an assignment statement. Fortunately, C has a shorthand to declare a 
+variable and assign a value to it in one statement.
+
+\begin{lstlisting}[language=C]
+    int nitems; // Declaration Statement
+    nitems = 0; // Assignment Statement
+    int i = 0; // Declaration and Assignment
+\end{lstlisting}
+
+If a variable is used without assigning a value, the results of the program are unpredictable.
+If you are \emph{unlucky}, the program runs silently without any warning or problems. If you
+are \emph{lucky}, the program fails, and you must debug. Needless to say,
+the latter is more desirable because it is better to have a failure in testing than
+in production.
+
+Every variable in a program must be assigned a \emph{type} in a preliminary statement
+called a \emph{declaration}. The type of a variable determines how much space it uses in
+memory and how operations on it are carried out.
+
+\subsubsection{Integers}
+{
+As aforementioned, variables of type \verb|int| occupy 4 bytes in memory, meaning they
+have a range from \(-2^{31}\) to \(2^{31} - 1\) (from Theorem 2.1). Computations that
+produce results outside this range happen silently without any warning whatsoever.
+Hence, dealing with any sort of computation involving numbers requires utmost care and 
+attention. Consider the following:
+
+\begin{lstlisting}[language=C]
+int main() {
+    int max = 2147483647;
+    int max_plus_1 = max + 1;
+    int max_times_2 = max * 2;
+
+    printf("max = %d\n", max);
+    // Prints: 2147483647
+    printf("max+1 = %d\n", max_plus_1);
+    // Prints: -2147483648
+    printf("max*2 = %d\n", max_times_2);
+    // Prints: -2
+
+    printBinary(max);
+    // Prints: 0111 1111 1111 1111 1111 1111 1111 1111
+    printBinary(max_plus_1);
+    // Prints: 1000 0000 0000 0000 0000 0000 0000 0000
+    printBinary(max_times_2);
+    // Prints: 1111 1111 1111 1111 1111 1111 1111 1110
+
+    return 0;}
+\end{lstlisting}
+
+As evident, a variable of type \verb|int| has a two's complement representation. Therefore, the largest number
+is: \verb|max = |\(2^{31} - 1\). When 1 is added to \verb|max|, all the \verb|1|'s become \verb|0|'s and
+the \verb|1| carries over to the leading bit. The result is: \verb|1000 0000 0000 0000 0000 0000 0000 0000|.
+This is interpreted as the largest possible negative number in two's complement; \verb|max_plus_1 =| \(-2^{31}\).
+When \verb|max| is multiplied by 2, the result is \(2^{32} - 2 = 4,294,967,294\).
+The number can be represented as \verb|1111 1111 1111 1111 1111 1111 1111 1110|. The compiler then assumes
+a two's complement interpretation, which results in the answer being \(-2\).
+
+\nt{Beware! Integer overflow in C results in incorrect values propogating through the
+remainder of the program without any warning.}
+}
+
+\subsubsection{Floating Point Numbers}
+{
+Variables of type \verb|int| represent integers, but to represent real numbers, C provides the types \verb|float|
+and \verb|double|. Both are floating point numbers, but \verb|float| is of single precision and \verb|double|
+is, as the name suggests, of double precision. As discussed in Section 2.3.2, floating point numbers
+contain 3 parts, the sign bit, the mantissa, and the exponent. Each of the components
+take up 1 bit, 8 bits, and 23 bits respectively.
+
+Due to the availability of a limited number of bits, the range of values that can be represented varies. Furthermore,
+the precision of the number is limited. For example, the rational decimal fraction \(\frac{1}{3}\), is
+\verb|0.01010101...| in binary. If normalised, it looks like \(1.01010101 \times 2^{-2}\). From here, the
+mantissa is the part after the binary point: \verb|01010101...| and the exponent is \(-2 + 127 = 125_{10} =\)
+\verb|01111101|\(_{10}\). Hence, the answer's precision is 23 bits.
+
+The analysis of the intricacies of floating point numbers until now is to stress the importance of the fact that
+they are \emph{approximations}. In a program, one must absolutely avoid the comparison between two floating point
+numbers. For example, using \verb|if (a == b)|, where both \verb|a| and \verb|b| are floats would lead to
+incorrect values propogating through the program, \emph{without any warning whatsoever}. The onus is on the
+programmer to be aware of these intricacies. The same is illustrated in the following code snippet:
+
+\begin{lstlisting}[language=C]
+    double x, y;
+    x = 0.1;
+    y = x+x+x+x+x+x+x+x+x+x;
+    printf("x = %23.20f\n");
+    // Prints: x = 0.10000000000000000555
+    printf("y = %23.20f\n");
+    // Prints: y = 0.99999999999999988898
+\end{lstlisting}
+
+\newpage
+
+Another important caveat to be aware of when performing floating point arithmetic is the fact that it is not
+advisable to perform this arithmetic if it involves ``large'' and ``small'' numbers. To elaborate, consider the following
+example: \(1.23 \times 10^{16} + 4.56789 - 1.23 \times 10^{16}\). Obviously, the answer should be \(4.56789\),
+but will C find it as obvious?
+
+\begin{lstlisting}[language=C]
+    double x, y, z;
+    x = 1.23e16;
+    y = x + 4.56789;
+    z = y - x;
+    
+    printf("x = %25.7f", x);
+    // Prints: x = 12300000000000000.0000000
+    printf("y = %25.7f", y);
+    // Prints: y = 12300000000000004.0000000
+    printf("z = %25.7f", z);
+    // Prints: z = 4.0000000
+\end{lstlisting}
+
+This happens because the mantissa has limited precision. If the answer exceeds the limit, then
+it is truncated and the leftover bits are interpreted.
+
+\nt{Variables of type \texttt{double} store approximate values over a much larger
+range than do variables of type \texttt{int}. However, rounding error is an important
+problem that must be handled.}
+}
+}
+
+\newpage
+
+\subsection{Operators and Expressions}
+{
+
+\subsubsection{Integer Division}
+{
+A common problem in C is that integer division results in truncation. For example,
+consider the formula:
+\[\text{Kinetic Energy} = \frac{1}{2} \cdot m \cdot v^2\]
+where \(m\) is the mass of an object and \(v\) is its velocity. A program to calculate this
+using C might look like:
+\begin{lstlisting}[language=C]
+    double m = 12.5;
+    double v = 9.65;
+    double k_e = (1/2) * m * (v*v);
+\end{lstlisting}
+
+Nothing seems incorrect in the program above, but a problem does exist, and it is integer 
+divison. When two integers are divided, the result gets truncated to the part in
+front of the decimal point. Therefore, \(1/2 = 0.5\) would return \(0\), and the entire
+expression will always return \(0\). A simple fix in situations like this is to employ
+a decimal point instead of fractions.
+}
+
+\subsubsection{Operators}
+{
+\begin{figure}[H]
+    \centering
+    \begin{tabular}{cl}
+    \toprule
+    \textbf{Operator} & \textbf{Operation} \\
+    \midrule
+    * & multiplication \\
+    / & division \\
+    \% & remainder after division \\
+    \(+\) & addition \\
+    \(-\) & negation \\
+    \(-\) & subtraction \\
+    \(--\) & postdecrement \\
+    \(++\) & postincrement \\
+    \bottomrule
+    \end{tabular}
+    \caption{List of all arithmetic operators in C}
+\end{figure}
+
+It is important to note that increment and decrement are performed first.
+Followed by the multiplicative operators (\(*\), \(/\), and \(\%\)). Then come
+the additive operators (\(+\) and \(-\)).
+
+\dfn{Precedence}{The order in which operations are performed is known as \emph{precedence}.}
+
+Operators of equal precedence are evaluated in left-to-right order. For example,
+\(2 + 3 * 4 = 14\) and \(15 - 6 - 2 = 7\). While order matters, it can be adjusted
+by employing parentheses. For example, \((2+3)*4 = 20\).
+}
+
+\subsubsection{Type Casting}
+{
+Consider a class of students where the number of students is \verb|class_size|. Furthermore,
+suppose that a test has been conducted in which only \newline \verb|num_of_pass| passed. Now,
+let's say that the teacher wants to calculate the percentage of people who passed; \verb|pass_percentage|.
+As a program:
+
+\begin{lstlisting}[language=C]
+double pass_percent(int class_size, int num_of_pass)
+{
+    // Beware! Incorrect code follows.
+    double pass_percentage;
+    pass_percentage = (num_of_pass/class_size) * 100;
+}
+\end{lstlisting}
+
+The problem here is integer divison. While we are aware of the problem, how can this be solved?
+A simple solution is to use \emph{type cast}. To understand, consider the integer 5. Needless to say,
+it is a positive number, but if we use the negation operator, it becomes \(-5\), a negative number. In a
+similar fashion, we can use the data types available in C to convert one data type into another.
+
+\begin{lstlisting}[language=C]
+double pass_percent(int class_size, int num_of_pass)
+{
+    // Corrected Code.
+    double pass_percentage;
+    pass_percentage = ((double)num_of_pass/class_size) * 100;
+}
+\end{lstlisting}
+
+The casting causes the \verb|int| variable \verb|num_of_pass| to be converted into a \verb|double|.
+Casting, like negation, is a \emph{unary} operation. This means that it takes only one operand and produces
+an output. For example, addition and subtraction are \emph{binary} operations as they take two operands.
+
+The most important takeaway from the illustrations above should be the fact that expressions produce
+results of a certain type. This is because operations are performed according to the types of the
+operands. Therefore, it is important to verify that operations produce desired results, but it is
+even more important to verify that operands of similar type are used.
+}
+
+\subsubsection{\texttt{inf} and \texttt{nan}}
+{
+An interesting experiment is to observe the output produced when divison by zero occurs or
+when the square root of a negative number is taken.
+
+\begin{lstlisting}[language=C]
+    printf("%.3f\n", 17.0/0); // Prints: inf
+    printf("%.3f\n", 1/(17.0/0)); // Prints: 0
+    printf("%.3f\n", sqrt(-1.0)); // Prints: nan
+    printf("%.3f\n", 1.0/sqrt(-1.0)); // Prints: nan
+    printf("%d\n", 17/0); // Terminates with error
+\end{lstlisting}
+
+Here, \verb|inf| is \(\infty\) and \verb|nan| stands for `not a number'. Importantly, notice
+the difference between integer divison by zero and floating point divison by zero. The former produces
+\verb|inf|, while the latter produces an error. These values will propogate through the rest of
+a program if left unchecked, and will cause a system crash. Being aware of these limitations
+allows a person to taking avoiding measures and debug more easily.
+}
+}
