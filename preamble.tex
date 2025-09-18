@@ -38,6 +38,10 @@
 \usepackage{setspace}
 \usepackage{float}
 \usepackage{booktabs}
+\usepackage{verbatimbox}
+\usepackage{fancyvrb}
+\usepackage{adjustbox}
+\usepackage{mdframed}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \usepackage[most,many,breakable]{tcolorbox}
 \usepackage[varbb]{newpxmath}
@@ -211,7 +215,7 @@
 	colback=white,
 	colframe=mygr,
 	fonttitle=\bfseries,
-	title=JEE Question,
+	title=Question,
 	boxed title size=title,
 	boxed title style={%
 			sharp corners,
@@ -365,6 +369,7 @@
 \setlist[itemize]{leftmargin=*}
 \setstretch{1.15}
 \counterwithin{figure}{section}
+\usetikzlibrary{shapes.geometric,positioning,calc}
 \newcommand \fl [1] {\lfloor #1 \rfloor}
 \newcommand \fp [1] {\{ #1 \}}
 \newcommand \conj [1] {\bar{#1}}

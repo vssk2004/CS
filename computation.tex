@@ -363,3 +363,77 @@ a program if left unchecked, and will cause a system crash. Being aware of these
 allows a person to taking avoiding measures and debug more easily.
 }
 }
+
+\subsection{Format Specifiers and \texttt{printf()}}
+{
+The general structure of the standard I/O library's \verb|printf| function is:
+\begin{verbatim}
+    printf(control string, list of expressions);
+\end{verbatim}
+In its purest form, it prints output to the terminal. As it has been used many times until now, its
+usage should be clear. However, it provides many options to print text which need to be studied.
+
+Consider the following code snippet:
+\begin{lstlisting}[language=C]
+    int x = 5;
+    printf("%3d\n", x);
+
+    double y = 1.23e16;
+    printf("%25.7f\n", y);
+\end{lstlisting}
+
+Firstly, an \verb|int| variable \verb|x| is declared. Then, we want to print it, but simply writing
+\verb|printf(x);| is not sufficient. The \verb|printf| function does not know the type of the variable
+to be printed. Instead, it relies entirely on the \emph{format specifiers} provided within the format
+string to interpret the types of the subsequent arguments.
+
+Format specifiers are used together with the \verb|printf()| function to tell the compiler what
+type of data the variable is storing. It is basically a placeholder for the variable value. The
+following table shows some common format specifiers in C:
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{} l L l L @{}}
+\toprule
+\textbf{Specifier} & \textbf{Type} & \textbf{Specifier} & \textbf{Type} \\
+\midrule
+\texttt{\%d} & signed int (decimal) 
+  & \texttt{\%i} & signed int (decimal/integer) \\
+
+\texttt{\%u} & unsigned int (decimal)
+  & \texttt{\%o} & unsigned int (octal) \\
+
+\texttt{\%c} & int (character, promoted)
+  & \texttt{\%x} / \texttt{\%X} & unsigned int (hexadecimal, lower/upper) \\
+
+\texttt{\%s} & char \texttt{*} (string)
+  & \texttt{\%p} & void \texttt{*} (pointer) \\
+
+\texttt{\%f} / \texttt{\%F} & double (decimal floating)
+  & \texttt{\%e} / \texttt{\%E} & double (scientific notation) \\
+
+\texttt{\%lf} & double (for scanf)
+  & \texttt{\%a} / \texttt{\%A} & double (hexadecimal floating, C99) \\
+
+\texttt{\%n} & pointer to int — stores number of chars written
+  & \texttt{\%\%} & literal percent sign ``\%'' \\
+
+\bottomrule
+\end{tabularx}
+\caption{Common C format specifiers}
+\end{table}
+
+There are many intricacies here, for instance, \verb|%d| and \verb|%i| are essentially identical to the
+\verb|printf| function, but for \verb|scanf|, \verb|%d| only reads decimal integers and \verb|%i| auto-reads
+any integers even if it is decimal, hexadecimal, or octal. Similarly, \verb|%lf| and \verb|%f| are
+identical to \verb|printf|, but not to \verb|scanf|.
+
+Furthermore, we can control the output even more by modifying the format specifier. For instance,
+\verb|%3d| as used in the code snippet tells the compiler to use at least three character positions,
+with more consumed if necessary. In case the value being printed requires fewer digits than the
+number specified as the field width, leading blank characters are inserted. With \verb|double| and
+\verb|float| types, we can control the number of characters and the decimal places. For example,
+\verb|%25.7f| indicates that 25 positions should be used with 7 characters after the decimal point.
+}

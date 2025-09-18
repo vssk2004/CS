@@ -1,0 +1,840 @@
+\section{Selection}
+
+Choosing between alternate paths is something we do everyday. If it's raining, we take an umbrella, and if it is
+sunny, then we do not. In programs, we need to make similar choices. Code is written so that something happens when
+everything is normal, and another thing happens if a condition is met.
+
+A very important step in doing something different if a condition is met is the use of relational operators.
+As discussed in Section 2.1.6, there exist logical operators which add functionality to programs. These
+operators can be used to make choices.
+
+\subsection{Logical Expressions and Precedence}
+{
+\emph{Relational Operators} are used to compare two numeric values. As discussed in Chapter 2, there are several
+types of operators; logical, relational, and arithmetic to name a few, and these operators are useful in
+helping us achieve desired outcomes based on certain conditions. The following table lists the relational and
+logical operators available in C.
+
+\begin{table}[ht]
+\centering
+\scalebox{0.95}{
+\begin{tabular}{lll}
+\toprule
+\textbf{Operator} & \textbf{Operation} & \textbf{True when...} \\
+\midrule
+\texttt{<}   & less than           & first operand is less than second \\
+\texttt{<=}  & less than or equal  & first operand is not greater than second \\
+\texttt{>}   & greater than        & first operand is greater than second \\
+\texttt{>=}  & greater than or equal & first operand is not less than second \\
+\texttt{==}  & equal to            & first operand is equal to the second \\
+\texttt{!=}  & not equal to        & first operand is not equal to the second \\
+\texttt{\&\&} & and                 & both operands are true \\
+\texttt{||}  & or                  & either operand is true \\
+\texttt{!}   & not                 & the operand is false \\
+\bottomrule
+\end{tabular}}
+\caption{Relational and logical operators in C}
+\end{table}
+
+Relational and logical operators generate values that are either 0 or 1. In fact, C does does not inherently have the
+boolean constants `True' and `False'. This means that expressions like \verb|num_neg = num_neg + (n<0)| can be used. The
+expression means that 1 is to be added to \verb|num_neg|, if \verb|n < 0|.
+
+Logical, relational, and arithmetic operators for writing programs have been discussed. Now, their precedence needs to
+be discussed. The following table ranks the operators from top to bottom based on their precedence:
+
+\begin{table}[ht]
+\centering
+\scalebox{0.95}{
+\begin{tabular}{lll}
+\toprule
+\textbf{Operators} & \textbf{Operation class} & \textbf{Precedence} \\
+\midrule
+\texttt{++, --}         & postincrement, postdecrement    & Highest \\
+\texttt{!, -, (type)}   & unary not, unary negation, type casting & \\
+\texttt{*, /, \%}       & multiplication                  & \\
+\texttt{+, -}           & addition                        & \\
+\texttt{<, >, <=, >=}   & comparison                      & \\
+\texttt{==, !=}         & equality                        & \\
+\texttt{\&\&}           & and                             & \\
+\texttt{||}             & or                              & \\
+\texttt{=, +=, *=, etc} & assignment                      & Lowest \\
+\bottomrule
+\end{tabular}}
+\caption{Operator precedence in C}
+\end{table}
+
+\noindent
+Consider the expression:
+\begin{verbatim}
+      - 1 + 2 * 3 && 4 - 5 || 6 <= 7 % 8 != ! 9 / 10 > 11
+\end{verbatim}
+The answer is 1. When mixing
+relational, logical, and arithmetic operators in the same expression, the best policy for
+readability is to over employ parentheses and avoid expressions like this.
+
+From Table 4, it should be clear that assignment statements are also operations.
+Hence, a statement like \verb|a*b+c*d=0| is possible. However, the order is unclear 
+without further analysis. It is best to avoid complex expressions like this
+which create confusion to keep the program readable.
+
+There are two expressions for which the ANSI C standard does stipulate the evaluation order:
+logical `and' and logical `or'. For instance, consider the expression \verb|a && b|. One can deduce
+that \verb|b| needs to be evaluated only if \verb|a| is 1. Why? If \verb|a| is 0, then
+the expression evaluates to 0. Similarly, the expression
+\texttt{a || b} needs to evaluated only if \verb|a| is 0. Why? If \verb|a| is 1, then the expression evaluates to 1.
+}
+
+\subsection{\texttt{if} and \texttt{else}}
+{
+The general form of an \verb|if| statement is:
+
+\begin{lstlisting}[language=C]
+    if (guard)
+    {
+		statement1;
+    }
+    else
+    {
+    	statement2;
+    }
+\end{lstlisting}
+
+Either or both of \verb|statement1| and \verb|statement2| can be empty statements, single statements, or
+compound statements bracketed by \verb|{| and \verb|}| pairs. If just
+one statement is being controlled, the braces are not needed. However, adding redundant braces
+costs nothing and makes a program easier to read.
+
+When the compiler reads the keyword \verb|if|, it checks the truth value of the logical expression used as the
+\verb|guard|. If the expression is true (non-zero), then \verb|statement1| is executed. If the expression is false
+(zero), and an \verb|else| part is given, then \verb|statement2| is executed.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style = {rectangle, draw=black, minimum width=4.0cm, minimum height=1.0cm, align=center},
+  decision/.style = {diamond, draw=black, aspect=1.4, inner sep=5pt, align=center},
+  arr/.style = {->, >=stealth, line width=0.8pt},
+]
+
+% Nodes
+\node (guard) [decision] {guard};
+\node (stmt1) [box, below left=0.45cm and 0.4cm of guard] {statement1};
+\node (stmt2) [box, below right=0.45cm and 0.4cm of guard] {statement2};
+
+% top incoming arrow
+\draw[arr] ($(guard.north)+(0,0.75)$) -- (guard.north);
+
+% left branch: horizontal then vertical down into stmt1
+\coordinate (L1) at ($(guard.west)+(-1.85,0)$);    % elbow x-coordinate
+\draw[arr] (guard.west) -- (L1) node[midway,above left] {Non--zero} -- ++(0,-0.85);
+
+% right branch: horizontal then vertical down into stmt2
+\coordinate (R1) at ($(guard.east)+(1.85,0)$);
+\draw[arr] (guard.east) -- (R1) node[midway,above right] {Zero} -- ++(0,-0.85);
+
+% bottom rails: drop a little down from each box, run horizontal to center join
+\coordinate (s1bot) at ($(stmt1.south)-(0,0.6)$);
+\coordinate (s2bot) at ($(stmt2.south)-(0,0.6)$);
+\coordinate (join)  at ($ (s1bot)!.5!(s2bot) $);
+
+\draw (stmt1.south) -- (s1bot) -- (join);
+\draw (stmt2.south) -- (s2bot) -- (join);
+
+% small vertical arrow at join pointing down
+\draw[arr] (join) -- ++(0,-1.0);
+
+\end{tikzpicture}
+\caption{Execution flow through an \texttt{if} statement}
+\end{figure}
+
+The \verb|if| statement is one of the most fundamental functionality of any programming
+language. It allows alternative execution paths to be followed, based upon the values
+of variables.
+
+\begin{lstlisting}[language=C]
+	if (scanf("%d %d %d", &n, &m, &r) != 3)
+	{
+		printf("Failed to read three values.");
+		exit(EXIT_FAILURE);
+	}
+\end{lstlisting}
+
+The code snippet above shows one of the uses of the \verb|if| statement; it can be combined
+with \verb|scanf| to verify whether data is being input correctly.
+
+The snippet also shows a new function \verb|exit| which is passed the argument \verb|EXIT_FAILURE|.
+This is a directive to ``quit executing the program, there has been a serious error.'' If execution
+is to be terminated without signaling an error, the call \verb|exit(EXIT_SUCCESS)| should be
+used instead. Both \verb|EXIT_FAILURE| and \verb|EXIT_SUCCESS| are defined in the \verb|stdlib.h|
+header file.
+}
+
+\subsection{Pitfalls with \texttt{if} and \texttt{else}}
+{
+\begin{lstlisting}[language=C]
+#define MAX_CLASS_SIZE 50
+
+int main (int argc, char *argv[])
+{
+	int class_size;
+
+	printf("Enter class size: ");
+	scanf("%i", &class_size);
+
+	if (class_size = MAX_CLASS_SIZE)
+	{
+		printf("Class is now full.\n");
+	}
+	else
+	{
+		printf("Class is not full.\n");
+	}
+}
+\end{lstlisting}
+
+Is there anything wrong with the program? Yes. When the program is executed, it will \emph{always} print
+``Class is now full.'' Why? Look at the guard of the \verb|if| statement. Testing for equality requires two
+`=' symbols.
+
+In essence, the guard says ``assign the value \verb|MAX_CLASS_SIZE| to the variable \verb|class_size|,
+and if the value assigned is non-zero, then execute the first branch of the \verb|if| statement.'' It is
+a small error with huge consequences. Fortunately, many C compilers allow users to check for these 
+kinds of problems. The \verb|gcc| compiler can be instructed to show all warnings using the ``\verb|all|''
+option to the ``\verb|-W|'' compiler warnings flag. For instance, a program can be compiled using the command:
+\begin{verbatim}
+gcc -Wall -o program program.c
+\end{verbatim}
+
+\noindent
+Now, consider the following code:
+\begin{lstlisting}[language=C]
+	int x = 3, y = 4, z = 6;
+
+	if (x > 2)
+		if (y > 6)
+			z = 7;
+	else
+		z = 8;
+\end{lstlisting}
+
+Here, the value of \verb|z| is unclear. Is it 6? No. Is it 7? No. Is it 8? Yes. The
+\verb|else| statement is attached to the most recent unmatched \verb|if| that is available to it,
+irrespective of program layout. Hence, the \verb|else| belongs to the second \verb|if|, and when
+the guard evaluates to false, the statement \verb|z = 8| is executed. This is know as the \emph{dangling
+else}. While it is a hindrance, usage of braces eliminates this issue completely.
+
+Finally, consider:
+\begin{lstlisting}[language=C]
+	int x = 3, y = 4, z = 6;
+
+	if (x < y < z)
+		z = z + 1;
+
+	if (z > y > x)
+		z = z + 2;
+\end{lstlisting}
+
+What is the value of \verb|z|? Most might be tempted to say 9, but that is incorrect. The correct
+answer is 7. Understanding the behaviour of logical expressions is the key to grasping the
+execution flow of the snippet above.
+
+Firstly, \verb|x < y < z| in C is not the same as \(x < y < z\) in mathematics.
+The compiler interprets \verb|x < y < z| as \verb|(x < y) < z|. The subexpression
+\verb|(x < y)| evaluates to 1 (true). Then, the expression becomes \verb|1 < z|.
+Needless to say, this also evaluates to 1 (true), and the value of \verb|z| is
+increased by 1.
+
+In the second \verb|if|, the compiler interprets \verb|z > y > x| as \verb|(z > y) > x|.
+The subexpression \verb|(z > y)| evaluates to 1 (true). Then, the expression becomes
+\verb|1 > x|, which evaluates to 0 (false), and the statement is not executed.
+
+\nt{Take the hint, always use \texttt{-Wall}.}
+}
+
+\subsection{\texttt{switch}}
+{
+Another mechanism provided by C to achieve selction is the \verb|switch| statement.
+It does not offer any extra functionality compared to the \verb|if| statement, and 
+frankly it is better to avoid using \verb|switch| statements most of the time.
+
+Nevertheless, one might encounter \verb|switch| statements in professional environments.
+The general form of a \verb|switch| statement is:
+
+\begin{lstlisting}[language=C]
+	switch (integer expression) {
+		case (integer1):
+		statement1
+		break;
+
+		case (integer2):
+		statement2
+		break;
+
+		...
+
+		case (integer n):
+		statement n
+		break;
+
+		default:
+		statement
+	}
+\end{lstlisting}
+
+When executed, the integer expression is calculated, and then that value is compared against
+the various \verb|case| expressions until a match is found or the \verb|default| is reached.
+The corresponding statement is then executed until the \verb|break| is encountered.
+}
+
+\subsection{Exercises}
+{
+\qs{Write a program that reads a date in \texttt{dd/mm/yyyy} format and writes, in the same format,
+the date it will be tomorrow. Use \texttt{\%02d} in the \texttt{printf} to format the answer correctly.}
+\qs{Write a program that reads the temperature in \texttt{degrees F/C} format and converts
+from Celsius to Fahrenheit and vice-versa.}
+\qs{Write a program that reads an integer amount of cents between 0 and 99 and prints out the coins
+necessary to make up that amount of money. Assumes that the available coins are: 2, 5, 10, 20, and 50.
+Furthermore, ensure that the amount entered ranges from 0 to 99.}
+}
+
+
+\newpage
+
+
+\section{Iteration}
+{
+The word ``loop'' in programming has a different meaning than it does in English. It carries connotations
+similar to the word ``spiral'' -- where we go round and round, but also progress downhill to reach
+a desired endpoint. In a program, loops are used to make progress towards a desired endpoint when we do not
+want to repeat some set of statements over and over again. Iteration provides a quantum leap in the power
+of programs.
+
+The C programming language provides two main types of loop structure:
+\begin{enumerate}
+	\item \verb|for|
+	\item \verb|while|
+\end{enumerate}
+It needs to be noted that the \verb|while| loop is a restricted subset of the \verb|for| loop. The eagle-eyed
+may notice the usage of `main' in the types of loops. This is precisely because there exists a third kind of loop
+called the \verb|do-while| loop, which belongs in the same category as the \verb|switch| statement. While it should
+be studied, it is best used sparingly.
+}
+
+\subsection{Controlled Iteration}
+{
+Under circumstances where a set of statements needs to be executed a fixed number of times, the \verb|for| loop
+should be used. Its general form is:
+
+\begin{lstlisting}[language=C]
+	for (initialise ; guard ; update)
+	{
+		statement;
+	}
+\end{lstlisting}
+
+Here, \emph{initialise}, \emph{guard}, and \emph{update} are expressions. The \emph{statement} is
+considered the body of the loop. Consider the example:
+
+\begin{lstlisting}[language=C]
+	for (int i = 1 ; i < 5 ; i++)
+	{
+		printf("Line %d\n", i);
+	}
+\end{lstlisting}
+
+\nt{\texttt{i++} is the same as \texttt{i=i+1} and \texttt{i+=1}.}
+
+\begin{mdframed}
+\begin{Verbatim}
+Line 1
+Line 2
+Line 3
+Line 4
+\end{Verbatim}
+\end{mdframed}
+
+The key observation is that the \verb|printf| has been executed repeatedly, controlled
+by the \verb|for| loop above it. To grasp the working of a \verb|for| loop better, consider the
+following diagram which shows the execution flow of the \verb|for| loop:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=13mm and 22mm,
+  block/.style={rectangle, draw, minimum width=36mm, minimum height=8mm, align=center},
+  decision/.style={diamond, draw, aspect=2, inner sep=1pt, minimum width=26mm, align=center},
+  arrow/.style={-Latex, line width=0.8pt},
+  ]
+
+% Nodes
+\node (init) [block] {initialize};
+\node (guard) [decision, below=of init] {guard};
+\node (stmt) [block, below=of guard] {statement};
+\node (upd)  [block, below=of stmt] {update};
+% exit point
+\node (exit) [below=of upd, yshift=-6mm] {};
+
+% Entry arrow
+\draw[arrow] (0,10mm) -- (init.north);
+
+% Arrows and branches
+\draw[arrow] (init) -- (guard);
+
+% From guard: down to statement (non-zero) and right to exit (zero)
+\draw[arrow] (guard) -- node[right,pos=0.35]{\it Non--zero} (stmt);
+\draw[arrow] (guard.east) -- ++(14mm,0) node[above left=0.05cm]{\it Zero} -- ++(0,-65mm) -| ++(-27mm,-7mm);
+
+% main downward flow
+\draw[arrow] (stmt) -- (upd);
+\draw[arrow] (upd) -- ++(0,-12mm) -| ++(-30mm,49mm) |- (guard.west) ;
+
+\end{tikzpicture}
+\caption{Execution flow through a \texttt{for} loop}
+\end{figure}
+
+In a \verb|for| loop, the body of the loop is executed only while the guard is non-zero. The update
+statement is executed after the body, and immediately prior to the guard being reevaluated.
+
+\begin{enumerate}
+	\item Initialise
+	\begin{itemize}
+		\item Evaluated first
+		\item Usually an assignment statement (like \verb|int i = 0|)
+	\end{itemize}
+
+	\item Guard
+	\begin{itemize}
+		\item Evaluated multiple times
+		\item An integer-valued expression (like \verb|i < 10|)
+		\item If non-zero (true), \emph{statement} is executed
+		\item If zero (false), exits loop and moves to next statement
+	\end{itemize}
+
+	\item Update
+	\begin{itemize}
+		\item Evaluated multiple times
+		\item Usually an assignment statement (like \verb|i++|)
+	\end{itemize}
+\end{enumerate}
+}
+
+\subsection{Nested Loops}
+{
+Consider a \verb|for| loop inside another \verb|for| loop:
+
+\begin{lstlisting}[language=C]
+	for (int i = 0; i < 3; i++)
+	{
+		for (int j = 0; j <= i; j++)
+		{
+			printf("i = %d, j = %d  ", i, j);
+		}
+		printf("\n");
+	}
+\end{lstlisting}
+
+Here, the inner loop is executed in its entirety every time the outer loop iterates.
+This gives the effect of the inner loop spiraling very quickly, while the outer loop
+proceeds at a more sedate pace.
+
+\begin{mdframed}
+\begin{Verbatim}
+i = 0, j = 0
+i = 1, j = 0  i = 1, j = 1
+i = 2, j = 0  i = 2, j = 1  i = 2, j = 2
+\end{Verbatim}
+\end{mdframed}
+
+An analogy that can help consolidate the concept is hands on a clock. The seconds hand
+makes a full revolution for each step that the minute hand makes. The minute hand makes
+a full revolution for each step that the hour hand makes. This is a triply nested loop.
+
+In essence, the inner loop completes all of its iterations before the update statement
+of the outer loop is executed. Then, if the outer guard is still non-zero, the inner loop
+commences again with the initialise component.
+}
+
+\subsection{Infinite Loops}
+{
+Loops should spiral and move towards an end goal. However, there are many cases where programmers
+forget to include a valid end point for a loop. For instance, in the statement \verb|for (int i = 0; i < 10;)|
+there is no update statement. When a loop does not end and continues to iterate forever, it
+is called an \emph{infinite loop}. Forgetting the update statement is not a big problem, as
+the fix is simple. However, in more complex settings, writing a loop that does not progress towards
+an end point is an easy mistake to make. Hence, when a program is ``stuck'', the first thing
+one should do is check the loops.
+
+The infinite loop example brings up an important point regarding the style and layout of programs.
+Some people argue that including the starting brace of a compound statement at the end of the line
+is misleading.
+
+\begin{lstlisting}[language=C]
+	/* Supposedly misleading */
+	for (int i = 0; i < 3; i++) {
+		printf("%d\n", i);
+	}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C]
+	/* Supposedly better */
+	for (int i = 0; i < 3; i++)
+	{
+		printf("%d\n", i);
+	}
+\end{lstlisting}
+
+While the argument has some merit, it is important to remember that it is more important to be consistent.
+\nt{Pick a style and stick to it.}
+}
+
+\subsection{Uncontrolled Iteration}
+{
+The second type of loop is the \verb|while| loop. It is used when the number of iterations is not
+known in advance, and there is no direct count down towards loop termination.
+Its general form is:
+
+\begin{lstlisting}[language=C]
+	while (guard)
+	{
+		statement;
+	}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=13mm and 22mm,
+  block/.style={rectangle, draw, minimum width=36mm, minimum height=8mm, align=center},
+  decision/.style={diamond, draw, aspect=2, inner sep=1pt, minimum width=26mm, align=center},
+  arrow/.style={-Latex, line width=0.8pt},
+  ]
+
+% Nodes
+\node (guard) [decision] {guard};
+\node (stmt) [block, below=of guard] {statement};
+% exit point
+\node (exit) [below=of stmt, yshift=-6mm] {};
+
+% Entry arrow
+\draw[arrow] (0,15mm) -- (guard.north);
+
+% From guard: down to statement (non-zero) and right to exit (zero)
+\draw[arrow] (guard) -- node[right,pos=0.35]{\it Non--zero} (stmt);
+\draw[arrow] (guard.east) -- ++(14mm,0) node[above left=0.05cm]{\it Zero} -- ++(0,-40mm) -| ++(-27mm,-7mm);
+
+\draw[arrow] (stmt) -- ++(0,-12mm) -| ++(-30mm,34mm) |- (guard.west) ;
+
+\end{tikzpicture}
+\caption{Execution flow through a \texttt{while} loop}
+\end{figure}
+
+Both the \verb|for| and \verb|while| loops test the guard prior to each iteration, and
+continue with execution only if the guard is true. This means that the loops cannot terminate
+until the guard is false.
+
+It should be noted that the \verb|while| loop has the same semantics as a
+\verb|for| loop in which the initialise and update statements have been omitted.
+
+\begin{lstlisting}[language=C]
+	for (; guard ;) /* Equivalent to while(guard) */
+	{
+		statement;
+	}
+\end{lstlisting}
+
+\nt{There is another type of loop called the \texttt{do-while} loop, but it is in the same class as
+the \texttt{switch} statement, and should be used sparingly.}
+}
+
+\subsection{Loop Termination}
+{
+As aforementioned, when a loop terminates, the guard is false. Therefore, one way to create a guard is to
+analyse what is supposed to be true at the end of the loop, and then make the guard the negation of that.
+
+For example, if \verb|n==1| is the result at the end of a loop, then the guard should be \verb|n!=1|. Every
+iteration should then take a step towards changing the guard from true to false. Think about loops in this way,
+``every iteration must make progress towards falsifying the guard.''
+
+Another way to exit the loop and shift the execution point to a statement immediately following the loop is
+the \verb|break| statement. To determine whether the loop exited because the guard was falsified or because
+of the \verb|break| statement, a variable called a \emph{flag} must be used.
+
+Even more caution is necessary when using the \verb|break| statement in conjunction with nested loops.
+A \verb|break| within an inner loop stops execution of the inner (nested) loop.
+}
+
+
+\newpage
+
+
+\section{Abstraction}
+{
+Abstraction is the process of creating self-contained units of software that allow solutions
+to be parameterised, and hence made general-purpose. In C, abstraction is provided by \emph{functions}.
+If code fragments are common to more than one application, it is better for them to be
+\emph{abstracted}, and written only once. That is what a \emph{function} does.
+
+Consider the following example:
+\begin{lstlisting}[language=C]
+	int sum (int a, int b)
+	{
+		int result = a + b;
+		return result;
+	}
+\end{lstlisting}
+
+The first line contains the \emph{type declaration}; the type of the value
+the function returns; \verb|int|, and the name of the function; \verb|sum|. Furthermore, it
+states that the function takes two \emph{arguments}: two integers \verb|a| and \verb|b|.
+
+In the \emph{body} of the function, the sum of the two integers is calculated and
+stored in the variable \verb|result|. Then, the value stored in the variable is returned.
+This means that the value stored in the variables \verb|result| is passed back to
+the \emph{calling expression} as the value of the function.
+
+In general, a function definition is passive, and the function does nothing on its own.
+To have it execute, a function must be \emph{called}, and suitable values must be
+passed as arguments.
+}
+
+\subsection{Sequence of Operations}
+{
+Consider the following example:
+
+\begin{lstlisting}[language=C]
+	int main (int argc, char *argv[])
+	{
+		int x = 10;
+		int y = 5;
+		sum_of_x_y = sum(x, y);
+		printf("Sum = %d", sum_of_x_y);
+		return 0;
+	}
+	int sum (int a, int b)
+	{
+		int result = a + b;
+		return result;
+	}
+\end{lstlisting}
+
+\begin{tikzpicture}[
+    every node/.style={align=center},
+    circ/.style={circle, draw, fill=gray!20, inner sep=2pt, font=\sffamily},
+	emptcirc/.style={circle, draw, inner sep=5pt, font=\sffamily},
+	bigemptcirc/.style={circle, draw, inner sep=10pt, font=\sffamily},
+    arrow/.style={-{Latex[length=2mm]}, thick}
+]
+
+% Main function block
+\node[draw, dashed, inner sep=10pt] (main) {
+\begin{minipage}{0.75\textwidth}
+\texttt{int main(int argc, char *argv[])} \{ \\
+\texttt{int x = 10;} \\
+\texttt{int y = 5;} \\
+\texttt{sum\_of\_x\_y = sum( x , y );} \\
+\texttt{printf(``Sum = \%d'', sum\_of\_x\_y);} \\
+\texttt{return 0;} \\
+\}
+\end{minipage}
+};
+
+% Func function block
+\node[draw, dashed, inner sep=6pt, below=1.5cm of main] (func) {
+\begin{minipage}{0.75\textwidth}
+\texttt{int sum (int a, int b)} \{ \\
+\texttt{\quad int result = a + b;} \\
+\texttt{\quad return result;} \\
+\}
+\end{minipage}
+};
+
+% Numbers for execution order
+\node[circ] (c1) at (3,1.2) {1};
+\node[emptcirc] (c2) at (-0.5,-0.025) {};
+\node[emptcirc] (c3) at (-1.4,-0.025) {};
+\node[emptcirc] (c4) at (-0.8,-4.25) {};
+\node[emptcirc] (c5) at (-2.3,-4.25) {};
+\node[circ] (c6) at (3, -0.95) {5};
+\node[circ] (c7) at (-1.5, -3) {2};
+\node[circ] (c8) at (3, -5) {3};
+\node[bigemptcirc] (c9) at (-3.2,-5.5) {};
+\node[bigemptcirc] (c10) at (-4.8,-0.05) {};
+\node[circ] (c11) at (-5.3, -3) {4};
+
+% Arrows for execution flow
+\draw[arrow] (2.5,1.75) -- (2.5,0.75);
+\draw[arrow] (2.5,-0.5) -- (2.5,-1.4);
+\draw[arrow] (-0.5,-0.22) -- (-0.8, -3.9);
+\draw[arrow] (-1.5,-0.2) -- (-2.25, -3.9);
+\draw[arrow] (2.5,-4.35) -- (2.5,-5.65);
+\draw[arrow] (-3.2,-6) .. controls (-6.2,-6) and (-6.2,-2) .. (-5.25,-0.2);
+\end{tikzpicture}
+
+\begin{enumerate}
+	\item The execution starts at the \verb|main| function,
+	\item variables are created, and the function \verb|sum| is called with
+	two arguments passed to it,
+	\item execution of the \verb|main| function is paused, and the execution
+	point shifts to the \verb|sum| function. Variables passed as arguments are
+	summed, and the result is stored in the variable \verb|result|,
+	\item the value stored in \verb|result| is returned to the
+	calling expression in the \verb|main| function,
+	\item execution of the \verb|main| function is continued until the end is
+	reached.
+\end{enumerate}
+}
+
+\subsection{Function Prototype}
+{
+To allow the C compiler to set up correct communication with a function, a function's
+return type  along with its arguments' types must be declared before it is called.
+
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+
+int sum (int, int);
+
+int main(int argc, char *argv[])
+{
+	/* Some code */
+	return 0;
+}
+
+int sum (int a, int b)
+{
+	int result = a + b;
+	return result;
+}
+\end{lstlisting}
+
+The function declaration on Line 3 is a \emph{function prototype}. No body is required in a
+function prototype. The semi-colon at the end indicates that it is purely a type declaration, and
+not an actual definition. Functions need only be defined once, but must be declared (function
+prototype inclusion) in every C program file in which they are going to be used.
+
+For example, assume that the definition of the \verb|sum| function resides in a file called \verb|sum.c|,
+and you are working in a file called \verb|main.c|. If the \verb|sum| function is used in \verb|main.c|,
+you need to declare it there so the compiler knows it exists --- even though the full function definition
+is in \verb|sum.c|.
+
+To avoid such confusions, important functions are defined and stored in a header file with the
+\verb|.h| extension. Then, the functions stored in the file are used after importing it with
+\verb|#include <file.h>|.
+}
+
+\newpage
+
+\subsection{Compilation with Functions}
+{
+How does a function get combined with the program calling it? There are several ways, but
+the two most common ways are:
+\begin{enumerate}
+	\item If the program is not complex and several programs do not need to share common functions,
+	then include the full definition of the function in the same file
+	\item If the program is complex or several programs are sharing common functions, then use
+	separate compilation to avoid redundancy
+\end{enumerate}
+
+Consider the two files \verb|main.c| and \verb|func.c| which contain a program and the functions it
+uses, respectively. These can be compiled into \emph{object files}, without attempting to 
+locate functions that are used but not defined in \verb|main.c|, using:
+
+\begin{mdframed}
+\begin{Verbatim}
+mac: ls
+func.c	main.c
+mac: gcc -Wall -c func.c
+mac: gcc -Wall -c main.c
+mac: ls
+func.c	main.c	func.o	main.o
+mac: gcc -Wall -o prog main.o func.o
+mac: ls
+func.c	main.c	prog	func.o	main.o
+\end{Verbatim}
+\end{mdframed}
+
+Here, each of the two C files are compiled separately. Use of the \verb|-c| flag instructs
+the compiler (\verb|gcc|) to compile the code to make an \emph{object file} (with the ``\verb|.o|''
+extension). The third \verb|gcc| instruction combines the \verb|main.o| and \verb|func.o| files to build
+an executable program called \verb|prog|.
+Equivalently, the complete compilation could have also been achieved using:
+
+\begin{mdframed}
+\begin{Verbatim}
+mac: gcc -Wall -o prog main.c func.c
+\end{Verbatim}
+\end{mdframed}
+}
+
+\newpage
+
+\subsection{Library Functions}
+{
+If a collection of functions is to be used frequently or in a wide variety of programs, then
+it is built into a \emph{library}. C provides a variety of libraries, including standard
+input/output, math, and boolean libraries. These can be included in a program using the
+\verb|#include| preprocessor directive, which tells the compiler to read the specified file
+before processing the rest of the code. Consider the compilation of a program using the
+\verb|math.h| library:
+
+\begin{mdframed}
+\begin{Verbatim}
+gcc -Wall -o main main.c -lm
+\end{Verbatim}
+\end{mdframed}
+
+Note the use of the \verb|-lm| flag. While including the \verb|math.h| library provides the function
+prototypes needed at compile time, it does not link the actual implementations of those functions.
+This is because the actual definitions -- the compiled machine code that performs the real work -- are stored
+in a separate library called \verb|libm| (the math library).
+Appending the \verb|-lm| flag tells \verb|gcc| to make the compiled definitions of
+the math functions available, so that the required functions can be linked in to the executable.
+
+Unix systems provide a highly useful utility called \verb|man|, which stands for ``manual''. This command
+displays documentation about system commands, functions, and configuration files. For example, \verb|man printf|
+shows the manual entry for the \verb|printf| function or command, depending on the context.
+}
+
+\subsection{Pass by Value}
+{
+Modifying an argument variable inside a function has \emph{no effect} whatsoever on the value passed as an
+argument. It is the \emph{value} of the argument expression that is passed in to the function. In essence,
+\emph{a copy of the variable is passed to the function}, and all changes are made on the copy. When the function
+terminates, all changes to the copy are lost. Hence, the only way that changes to an argument can be preserved
+is if the final value is passed back via a \verb|return| statement. The concept of \emph{passing by value}
+is extremely important in understanding how a function works.
+\newpage
+\noindent
+To understand this concept better consider the following example:
+
+\begin{lstlisting}[language=C]
+	int main ()
+	{
+		int a = 5;
+		printf("a = %d\n", a); /* Prints a = 5 */
+		times_two(a);
+		printf("a = %d\n", a); /* Prints a = 5 */
+	}
+
+	int times_two (int x)
+	{
+		int result = x * 2;
+		printf("result = %d\n", result);
+		/* Prints result = 10 */
+		return result;
+	}
+\end{lstlisting}
+
+As evident, the value of the integer variable \verb|a| does not change even though the function returns the value.
+This is what passing by value means; only a copy of the variable is passed, and changes are made on the copy. The original
+is stored elsewhere safely.
+
+One analogy that may help is to think of functions as kingdoms and arguments as citizens. The \verb|main|
+function is one kingdom and the \verb|times_two| function is another. The \verb|main| kingdom may have a citizen
+named \verb|var|, and the \verb|times_two| function may also have a citizen named \verb|var|. There is no connection
+between the two because they are different people from different kingdoms. This should be evident from the argument
+passed to the \verb|times_two| function. Although \verb|a| is passed to the function, it can be called \verb|x| in
+the function. This makes no difference to the functionality of the function. Why? It's
+because \verb|a| is a different person from \verb|x|.
+}
