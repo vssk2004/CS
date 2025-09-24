@@ -1,0 +1,827 @@
+\section{Pointers}
+{
+Each variable declared in a program is stored in the computer's memory. Modern computers (as of 2025) can be equipped
+with up to 128 GB of RAM, which translates to approximately 137 billion bytes. Each byte in memory has an address.
+For our purposes, memory can be visualised as a contiguous list of byte-sized boxes laid out side-by-side, where each
+box has an address.
+
+While, it is sufficient to visualise memory as an array of bytes, it is better to understand the layout of memory as
+it will allow us to understand where the variables are stored.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{program_in_memory}
+    \caption{Layout of Memory (Virtual Address Space)}
+\end{figure}
+Every process running on a modern operating system sees memory as a very large, continuous array of bytes.
+This abstraction is called the \emph{virtual address space}.
+
+\begin{enumerate}
+\item Text Segment
+\begin{itemize}
+  \item Contains the binary machine code of the program (the instructions that the CPU executes).
+  \item Read-only and executable, to prevent accidental modification of code.
+  \item Example: compiled code for functions like \texttt{main()} or system binaries (e.g., \texttt{/bin/ls}).
+\end{itemize}
+
+\item Data Segment
+\begin{itemize}
+  \item Contains statically allocated variables that are explicitly initialized by the programmer.
+\end{itemize}
+\begin{tcolorbox}[colback=gray!10, colframe=black, left=2mm, right=2mm, top=1mm, bottom=1mm]
+\texttt{static int x = 5;} \quad // stored in Data Segment
+\end{tcolorbox}
+
+\item BSS Segment (Block Started by Symbol)
+\begin{itemize}
+  \item Contains uninitialized global and static variables.
+  \item Automatically initialized to zero at program startup.
+\end{itemize}
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+\texttt{static int counter;} \quad // stored in BSS Segment
+\end{tcolorbox}
+
+\item Heap
+\begin{itemize}
+  \item Contains dynamically allocated memory (via \texttt{malloc}, \texttt{calloc}, \\ \texttt{realloc}, \texttt{new}).
+  \item Grows upwards (towards higher memory addresses) as memory is requested at runtime.
+  \item Memory is released with \texttt{free} or \texttt{delete}.
+\end{itemize}
+
+\item Stack
+\begin{itemize}
+  \item Contains local variables, function parameters, and return addresses.
+  \item Grows downwards (towards lower memory addresses).
+\end{itemize}
+
+Each function call creates a new \emph{stack frame} containing its local variables and return address.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    frame/.style={draw, minimum width=5cm, minimum height=2cm, align=left, font=\ttfamily},
+    arrow/.style={-{Latex[length=2mm]}, thick}
+]
+
+% Stack grows downward
+\node[frame] (sum) {
+\textbf{sum frame}\\
+--------------------\\
+return address\\
+parameters: x\\
+local variables: result
+};
+
+\node[frame, above=0.5cm of sum] (main) {
+\textbf{main frame}\\
+--------------------\\
+return address (OS) \\
+local variables: a
+};
+
+\end{tikzpicture}
+\caption{Call stack with two frames}
+\end{figure}
+
+Here, the \verb|main| function's stack frame is created first. If the \verb|sum| function is called,
+it is allocated a stack frame below \verb|main|, at a lower memory address.
+
+\item OS Kernel Space
+\begin{itemize}
+  \item Reserved for the operating system kernel.
+  \item In a typical 32-bit Linux process, the upper 1 GB of the 4 GB virtual address space is reserved for the kernel.
+  \item User-mode processes cannot read or write here. Any attempt results in a \emph{segmentation fault}.
+\end{itemize}
+\end{enumerate}
+
+When accessing a variable, the hardware uses the address of a variable rather than the variable name.
+For example, if a variable of type \verb|int| is stored at the address \(n\), then the next \verb|int| must be
+stored at least four bytes away from the previous one; \(n+4\). In fact, one of the main jobs of the compiler is to
+convert symbolic names into addresses in memory.
+
+\dfn{Pointer}{A pointer in C is a variable that stores a memory address.}
+
+\noindent
+There are two important operations that make pointer variables useful:
+\begin{enumerate}
+    \item \verb|&| = ``the address of''
+    \item \verb|*| = ``dereference'' or ``create a pointer variable''
+\end{enumerate}
+}
+
+\subsection{\texttt{\&}}
+{
+The \verb|&| operator can only be applied to variables. It is a unary operator that returns the address in memory
+allocated to a variable. For instance, consider:
+
+\begin{lstlisting}[language=C]
+	int x = 5;
+	int y = 15;
+	int z = 10;
+	static int a = 55;
+	/* Static variable will be stored
+	at a lower memory address */
+
+	printf("Address of x: %p\n", &x);
+	printf("Address of y: %p\n", &y);
+	printf("Address of z: %p\n", &z);
+	printf("Address of a: %p\n", &a);
+\end{lstlisting}
+
+\begin{mdframed}
+\begin{Verbatim}
+Address of x: 0x16b757338
+Address of y: 0x16b757334
+Address of z: 0x16b757330
+Address of a: 0x1046b0000
+\end{Verbatim}
+\end{mdframed}
+
+The addresses are multiples of four. The right-most hexadecimal digit represents a byte in memory, therefore
+the \verb|int z| takes up 4 bytes causing the \verb|int y| to be 4 bytes away, from which \verb|int x| is another
+4 bytes away.
+
+In the example above, the variables appear next to each other in memory because most systems allocate memory for
+sequentially declared variables in adjacent locations. However, there is no rule that two variables declared in a
+program will be next to each other. 
+}
+
+\subsection{\texttt{*}}
+{
+The operator \verb|*| is used in three different contexts: (i) multiplication (ii) pointer dereference
+(iii) declaring a pointer variable. Only two of these are relevant here; (ii) and (iii).
+
+\subsubsection{Pointer Declaration}
+{
+Every pointer variable must be given a definitive type: ``pointer to \verb|int|'', or ``pointer to \verb|double|'', or
+similar. This is done so that the compiler knows how to interpret the pattern of bits at the address indicated by the 
+pointer.
+
+A pointer to a variable of type \verb|type_t| can be declared as:
+\begin{lstlisting}[language=C]
+	int main (void)
+	{
+		type_t a;
+		type_t* pointer_to_a = &a;
+	}
+\end{lstlisting}
+}
+
+\subsubsection{Pointer Dereference}
+{
+In this context, the symbol is a unary operator. It takes as its operand a pointer and uses the address
+to access the underlying variable stored at the memory location.
+
+Consider the following example:
+\begin{lstlisting}[language=C]
+	int x = 10
+	int* pt_to_x = &x;
+	printf("The value at memory location %p is %d",
+	pt_to_x, *pt_to_x);
+	/* The value stored at 0x16b0e7338 is 5 */
+\end{lstlisting}
+}
+}
+
+\newpage
+
+\subsection{Pointers as Arguments}
+{
+When a function needs to alter its arguments, it should be designed to receive pointers.
+When such a function is called pointers should be passed.
+
+\begin{lstlisting}[language=C]
+	void int_swap (int*, int*)
+	
+	int main (void)
+	{
+		int x = 5;
+		int y = 10;
+
+		int* pt_to_x = &x;
+		int* pt_to_y = &y;
+
+		int_swap (pt_to_x, pt_to_y);
+
+		return 0;
+	}
+
+	void int_swap (int* px, int* py)
+	{
+		int tmp;
+		tmp = *px;
+		*px = *py;
+		*py = tmp;
+	}
+\end{lstlisting}
+
+Here, the function \verb|int_swap| swaps the values stored in the variables \verb|x| and \verb|y|.
+Hence, after the function returns, \verb|x| stores 10 and \verb|y| stores 5.
+}
+
+
+\newpage
+
+
+\section{Arrays}
+{
+A common problem in computer science is the problem of sorting. How can a general purpose function be
+written to sort \(n\) items (in ascending or descending order)? This chapter provides the answer to this
+question, and introduces arrays.
+
+An important point worth noting is that an array is a \emph{data structure}, whereas the discussion
+until now has revolved around \emph{control structures} like \verb|if| and \verb|else| statements and
+\verb|for| and \verb|while| loops.
+
+\dfn{Array}{An array is a data structure that holds a collection of elements, all of the same data type,
+stored in contiguous memory locations. They are stored in memory side-by-side, such that each element in
+the collection can be accessed by its index or ordinal position.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cell/.style={rectangle, draw=mydefinitfr, fill=arrcolor, minimum width=1.2cm, minimum height=0.8cm},
+  idx/.style={rectangle, draw=blue!70!black, fill=white, minimum width=0.8cm, minimum height=0.6cm, font=\small},
+  lab/.style={font=\small}
+  ]
+
+% cells A[0]..A[4]
+\foreach \k in {0,...,4} {
+  \node[cell] (c\k) at ({1.25*\k},0) {};
+}
+
+% small index box 'i' to the left of the first cell
+\node[cell] (i) at (-1.25,0) {};
+
+% top labels
+\node[lab, above=2.4mm of i.north] {\texttt{i}};
+\foreach \k/\lab in {0/\texttt{A[0]},1/\texttt{A[1]},2/\texttt{A[2]},3/\texttt{A[3]},4/\texttt{A[4]}} {
+  \node[lab, above=2mm of c\k.north] {\lab};
+}
+
+% optional: draw a faint baseline to visually align boxes
+\draw[white] (-1.8,-0.9) -- (5.2,-0.9);
+\end{tikzpicture}
+\end{figure}
+While the positions of the elements of an array are known, the looping variable's (\texttt{i}'s) position is not known.
+It is also important to know that the first element of an array is \texttt{A[0]}.}
+}
+
+\subsection{Initialising an Array}
+{
+To initialise elements in an array we can use the \verb|for| loop:
+
+\begin{lstlisting}[language=C]
+	#define N 5
+
+	int A[N];
+
+	for (int i = 0; i < N; i++) {
+		A[i] = i*(i+1)/2;
+	}
+\end{lstlisting}
+
+The number of items in an array is controlled by some \emph{upper limit}. Hence, it 
+is most natural to use a \verb|for| loop to iterate over the elements in an array.
+The general loop structure used to iterate over the elements of an array is:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{for (var=0; var < limit; var++)}
+\end{tcolorbox}
+
+It is standard practice to use \verb|#define| to specify the size of an array.
+If a change is required, modifying the value in one location will automatically update the
+size wherever the variable is used.
+
+\nt{Beware! There is no run-time array boundary checking in C. It is the responsibility
+of the programmer to ensure such errors do not happen. The onus is on the programmer to
+prevent a program from wreaking havoc by accessing places it should not.}
+}
+
+\subsection{Sorting an Array}
+{
+Before considering the problem of sorting an array, a new concept needs to be introduced; an \emph{algorithm}.
+\dfn{Algorithm}{An algorithm is any well-defined computational procedure that takes a set of values as input
+and produces a set of values as output. Thus, it is a sequence of steps that transforms input into output.\\[0.5em]
+There may be multiple algorithms for tackling a particular task, some more time efficent than others, or some
+more space efficent than others, and some more useful than others.}
+
+As stated, there may be multiple algorithms to tackle a problem, and this is most certainly true for the problem of
+sorting. There exist numerous sorting algorithms like insertion sort, bubble sort, merge sort, heap sort,
+selection sort, etc. For now, we discuss \emph{insertion sort}.
+
+\begin{algorithm}[H]
+\caption{Insertion Sort}
+\KwIn{An array $A$ of $n$ unsorted numbers}
+\vspace{3mm}
+\For{$j = 2$ \KwTo $n$}{
+    $key = A[j]$\;
+    $i = j - 1$\;
+    \While{$i > 0$ \textbf{and} $A[i] > key$}{
+        $A[i+1] = A[i]$\;
+        $i = i - 1$\;
+    }
+    $A[i+1] = key$\;
+}
+\vspace{3mm}
+\KwOut{Array $A$ sorted in non-decreasing order}
+\end{algorithm}
+
+\usetikzlibrary{matrix, positioning}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cell/.style={draw=black, minimum width=1.1cm, minimum height=0.7cm, align=center},
+  headcell/.style={font=\small\bfseries},
+  rowlabel/.style={anchor=east, font=\small},
+  hl/.style={fill=gray!30, draw=black},
+  every node/.style={font=\small},
+  scale=0.5
+]
+
+% matrix: header + Initially + After i=1..6  (8 rows total)
+\matrix (m) [matrix of nodes,
+             nodes={cell},
+             row sep=3mm, column sep=2mm,
+             nodes in empty cells,
+             ]{
+  % row 1: header labels
+  \texttt{A[1]} & \texttt{A[2]} & \texttt{A[3]} & \texttt{A[4]} & \texttt{A[5]} & \texttt{A[6]} & \texttt{A[7]} \\
+  % row 2: Initially
+  22 & 14 & 17 & 42 & 27 & 28 & 23 \\
+  % row 3: After i=1
+  14 & 22 & 17 & 42 & 27 & 28 & 23 \\
+  % row 4: After i=2
+  14 & 17 & 22 & 42 & 27 & 28 & 23 \\
+  % row 5: After i=3
+  14 & 17 & 22 & 42 & 27 & 28 & 23 \\
+  % row 6: After i=4
+  14 & 17 & 22 & 27 & 42 & 28 & 23 \\
+  % row 7: After i=5
+  14 & 17 & 22 & 27 & 28 & 42 & 23 \\
+  % row 8: After i=6
+  14 & 17 & 22 & 23 & 27 & 28 & 42 \\
+};
+
+% Left labels for the rows
+\node[rowlabel] at ($(m-2-1.west)+(-8mm,0)$) {Initially};
+\node[rowlabel] at ($(m-3-1.west)+(-8mm,0)$) {After \texttt{i=1}};
+\node[rowlabel] at ($(m-4-1.west)+(-8mm,0)$) {After \texttt{i=2}};
+\node[rowlabel] at ($(m-5-1.west)+(-8mm,0)$) {After \texttt{i=3}};
+\node[rowlabel] at ($(m-6-1.west)+(-8mm,0)$) {After \texttt{i=4}};
+\node[rowlabel] at ($(m-7-1.west)+(-8mm,0)$) {After \texttt{i=5}};
+\node[rowlabel] at ($(m-8-1.west)+(-8mm,0)$) {After \texttt{i=6}};
+
+% Highlighted 'key' cells (explicit coordinates and values)
+% Provide (row)/(col)/(value)
+\foreach \r/\c/\val in {
+  3/1/14,  % After i=1
+  4/2/17,  % After i=2
+  5/4/42,  % After i=3
+  6/4/27,  % After i=4
+  7/5/28,  % After i=5
+  8/4/23   % After i=6
+}{
+  \node[hl, minimum width=1.1cm, minimum height=0.7cm] at (m-\r-\c.center) {};
+  \node at (m-\r-\c.center) {\bfseries \val};
+}
+
+% Draw rectangles showing the sorted prefix for each row
+% For rows 3..8 (After i=1..6) draw rectangle around columns 1..(k+1)
+\foreach \r in {3,...,8} {
+  \pgfmathtruncatemacro{\k}{\r-3}      % k = 1.6
+  \pgfmathtruncatemacro{\lastcol}{\k+1}% last column index (1-based)
+  \draw[thick] ($(m-\r-1.north west)+(-0.06cm,0.06cm)$) rectangle ($(m-\r-\lastcol.south east)+(0.06cm,-0.06cm)$);
+}
+
+% Optional horizontal rule under header
+\draw ($(m-1-1.south west)+(0,-2.5mm)$) -- ($(m-1-7.south east)+(0,-2.5mm)$);
+\end{tikzpicture}
+\caption{Insertion Sort applied to A = (22,14,17,42,27,28,23)}
+\end{figure}
+}
+
+\newpage
+
+\subsection{Arrays and Functions}
+{
+One of the most insightful decisions of the developers of C was to specify that the
+identifier used as an array name is a constant of type pointer to \(T\), where \(T\) is
+the type of the elements in the underlying array.
+
+\begin{tcolorbox}[colback=gray!30, colframe=black, left=2mm, right=2mm, top=1mm, bottom=1mm]
+The identifier used as an array name is a \emph{pointer constant} which
+stores the address of the first element in the array. For example, \verb|A = &A[0]|.
+\end{tcolorbox}
+
+Hence, if an array of integers is declared as \verb|int A[N]|, then the identifier used
+as the array name \verb|A| has the same value as the address of the first element in the
+array \verb|&A[0]|.
+
+Since the array name is a \emph{pointer constant}, if an array is passed into a function,
+then what is actually being passed as the argument is a pointer to the first element in the array.
+Therefore, side effects appear; the underlying elements in the original array can be
+altered by a function as the function can access the array elements via the pointer.
+
+Here, a distinction needs to be made. When passing an array as an argument to a function, it can be declared
+either as a pointer, or as an undimensioned array using the notation \texttt{A[]}. If the argument is passed as a
+pointer, \emph{pointer arithmetic} must be used to iterate over the elements of the array. Additionally, the
+address of each element must be computed relative to the \emph{base pointer} and then dereferenced to access or modify
+the value. This approach is not ideal when the goal is to iterate over and manipulate array elements,
+as it may reduce code readability and increase the risk of errors compared to using array indexing.
+
+Since an array name is the address of its first element, changes made in the function via that pointer
+are directly reflected in the underlying array. Here, the compiler performs pointer arithmetic relative to
+the base pointer on its own when we write code like \texttt{A[i] = A[i+1]}.
+
+Finally, a variable that records the number of initialised values in an array must accompany the
+array at all times. Such a variable is referred to as a \emph{buddy variable}.
+}
+
+\subsection{\texttt{typedef}}
+{
+In C, the keyword \verb|typedef| is used to create an alias (synonym) for an existing data type. Importantly,
+this does \emph{not} mean that you are creating a new data type --- you are simply giving a new name to an existing one.
+The keyword can be used as follows to create an alias:
+
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{typedef existing\_type new\_type\_name;}
+\end{tcolorbox}
+
+For instance, consider defining an array with space for 3 \verb|double| variables to denote a vector. This can be
+done with:
+
+\begin{lstlisting}[language=C]
+	typedef double vector_t[N];
+
+	void main (void)
+	{
+		vector_t A;
+	}
+\end{lstlisting}
+
+The statement is interpreted by the compiler to mean that ``every time you see the identifier \verb|vector_t|,
+it means an array of size \verb|N| where each element is of type \verb|double|''. Note that \verb|typedef| does
+not allocate memory or create variables; it only defines type aliases.
+
+The \verb|typedef| facility in C brings a lot of flexibility to programs. For example,
+if the base type of a set of variables needs to be changed from \verb|int| to \verb|float|, having
+a type called \verb|numtype_t| defined would be a lifesaver.
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{typedef int32\_t numtype\_t;} \ \ // Simply change it to float \\
+	\texttt{typedef float numtype\_t;}
+\end{tcolorbox}
+This change will propogate through the program and save us the hassle of changing the type of every single
+variable defined as an \verb|int|. Another useful conversion is changing the way pointers are declared:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{typedef int* intptr;}
+\end{tcolorbox}
+}
+
+\subsection{Two-Dimensional Arrays}
+{
+Firstly, arrays are a collection of things lined up next to each other in
+memory. As such, technically speaking, there is no extra dimension to
+work with (there is only 1 dimension). Conceptually, however, we can
+visualise an array having rows and columns.
+
+Until now, all the examples used variables of type \verb|int| or \verb|double| as the \emph{base type} of an array
+--- the type of the elements stored in an array. Now, we examine a more complex base type; an array. In essence,
+we examine how to work with an array of arrays.
+
+Consider the declarations:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{int X[10];} \\
+	\texttt{int (Y[5])[10];}
+\end{tcolorbox}
+
+The first declaration creates an array capable of storing 10 integers. What about the second declaration?
+The second declaration says that the identifier \verb|Y| is a pointer constant, and has space for storing
+5 elements. Furthermore, each of the component elements is an array of 10 integers; base type of an array
+capable of storing 5 elements is an array capable of storing 10 integers.
+
+\nt{Precedence rules allow the parentheses to be dropped. Hence, we can declare a two-dimensional array (2D) as
+\texttt{Y[5][10]}.}
+
+The control structure used to work with 2D arrays is a nested \verb|for| loop. Consider a function
+that initialises the elements of a 2D array, \verb|assign_2d|, this would be done using nested \verb|for| loops.
+Its function prototype would be:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{void assign\_2d (int A[][COLS], int nrows);}
+\end{tcolorbox}
+Why? Why does the declaration have only the number of columns? To answer this, we need to delve into
+what is really being passed into the function as an argument.
+
+\noindent
+Consider a function receiving an array as an argument:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{void assign\_arr(int A[], int N);}
+\end{tcolorbox}
+
+The type of \texttt{A} is \texttt{int *}, which means it points to an integer. We know this 
+because of the \texttt{int} keyword, which tells the compiler the base type. This is essential 
+for pointer arithmetic---for example, when evaluating expressions like \texttt{A[2]}, the 
+compiler calculates the address as \texttt{*(A + 2)}.
+
+Now, consider a function receiving a 2D array as an argument:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{int A[2][4];}
+	\texttt{void assign\_2d(int A[][4], int rows);}
+\end{tcolorbox}
+
+Here, \texttt{A} is a 2D array with an unspecified number of rows and 4 columns. In function parameters, this is equivalent to:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\texttt{void assign\_2d(int (*A)[4], int rows);}
+\end{tcolorbox}
+
+As with all array arguments, the size of each of the base elements in the array must be declared to
+the function, even if the number of elements is indicated by a buddy variable. In the function \verb|assign_2d|,
+the number of rows (the number of elements in \verb|A|) is passed as a separate argument rather than
+as part of the type of \verb|A|. However, the number of elements in each row of the array must be specified
+as it part of the type declaration of \verb|A|. Why? The compiler needs to know how big each element in an array is
+to iterate across the elements, hence the number of elements in each row -- the number of columns -- is part of the
+type declaration.
+
+For instance, when an element in a 2D array needs to be accessed, we write \verb|A[i][j]|. Internally, the compiler
+dereferences \verb|*(i * num_cols + j)|. Without knowing the number of columns (\verb|num_cols|), it can't compute
+how many bytes to move across to reach the next element in \verb|A|.
+
+Therefore, while the value passed is the address of the integer in the first column of the first row, its type
+is pointer to first element in the array \verb|A|, which is an array of 4 integers. This is passed into the function prototype.
+
+\begin{lstlisting}[language=C]
+#define ROWS 2
+#define COLS 4
+
+void assign_2d (int A[][COLS], int nrows);
+void print_2d (int A[][COLS], int nrows);
+
+int main (void)
+{
+    int A[ROWS][COLS];
+
+    assign_2d(A, ROWS);
+    print_2d(A, ROWS);
+}
+
+void assign_2d (int A[][COLS], int nrows)
+{
+    for (int r=0; r<nrows; r++)
+    {
+        for (int c=0; c<COLS; c++)
+        {
+            A[r][c] = 10*r + c;
+        }
+    }
+}
+
+void print_2d (int A[][COLS], int nrows)
+{
+    for (int r=0; r<nrows; r++)
+    {
+        for (int c=0; c<COLS; c++)
+        {
+            printf("%4d ", A[r][c]);
+        }
+        printf("\n");
+    }
+}
+\end{lstlisting}
+
+\newpage
+
+\noindent
+The code above produces the 2D array:
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  % Define cell size
+  \def\cellwidth{1.5}
+  \def\cellheight{1}
+  
+  % Loop over rows and columns
+  \foreach \row in {0,1} {
+    \foreach \col in {0,1,2,3} {
+      % Calculate coordinates
+      \pgfmathsetmacro\x{\col*\cellwidth}
+      \pgfmathsetmacro\y{-\row*\cellheight}
+      
+      % Draw filled cell with light blue
+      \fill[arrcolor] (\x,\y) rectangle ++(\cellwidth,-\cellheight);
+      \draw (\x,\y) rectangle ++(\cellwidth,-\cellheight);
+      
+      % Add typewriter-style label
+      \node at (\x + 0.75, \y - 0.5) {\texttt{[\row,\col]}};
+    }
+  }
+\end{tikzpicture}
+\caption{A two-dimensional array}
+\label{fig:twodarray}
+\end{figure}
+While Figure \ref{fig:twodarray} shows how to visualise a two-dimensional array, it is actually stored
+as an array of arrays in memory. Therefore, it is laid out side-by-side in memory:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  % Define custom style for memory cells
+  \tikzstyle{memcell} = [draw, thick, fill=blue!20, minimum width=1cm, minimum height=1cm, align=center]
+
+  % Fill linear memory with values from 2D array (row-major)
+  \node[memcell] at (0.5,-4.5) {$A_{00}$};
+  \node[memcell] at (1.6,-4.5) {$A_{01}$};
+  \node[memcell] at (2.7,-4.5) {$A_{02}$};
+  \node[memcell] at (3.8,-4.5) {$A_{03}$};
+  \node[memcell] at (4.9,-4.5) {$A_{10}$};
+  \node[memcell] at (6.0,-4.5) {$A_{11}$};
+  \node[memcell] at (7.1,-4.5) {$A_{12}$};
+  \node[memcell] at (8.2,-4.5) {$A_{13}$};
+\end{tikzpicture}
+\caption{Memory Layout (row-major order)}
+\end{figure}
+
+\noindent
+When manipulating 2D arrays:
+\begin{enumerate}
+	\item Both dimensions might be fixed, and no auxiliary size variables
+	are needed
+	\item Each row of the matrix might be full, but the number of rows
+	might be variable, in which case a buddy variable needs to be
+	present, counting the number of rows filled
+	\item Both rows and columns are variables, in which case two buddy
+	variables need to be present, indicating the numbers of rows and
+	columns that have been initialised
+\end{enumerate}
+}
+
+\newpage
+
+\subsection{Pointer Arithmetic and Arrays}
+{
+As aforementioned, the identifier used an array name is a pointer constant which 
+stores the address of the first element in an array. Therefore, pointers and pointer arithmetic
+can be used to iterate over the elements in an array.
+
+\begin{lstlisting}[language=C]
+#define N 5
+
+int main(void)
+{
+	int A[N], *p, i;
+	for (i=0; i<N; i++)
+	{
+		A[i] = i*(i+1)/2;
+	}
+	printf("A = %10p\n", A);
+
+	p = A;
+	for (p=A; p<A+N; p++)
+	{
+		printf("p = %10p, *p = %2d\n", p, *p);
+	}
+	return 0;
+}
+\end{lstlisting}
+
+It is evident that \verb|p| is a pointer to an integer, and after line 12 it stores the
+address of the first element in the array \verb|A[N]| (\verb|p = &A[0]|). Then, the \verb|for|
+loop in line 13 executes. It prints the address stored in the pointer variable \verb|p| and
+dereferences the pointer to print the value stored at the address. After this, the update statement
+is executed.
+
+Here, we come to an important juncture. Is the value of the address stored in \verb|p| incremented
+by 1 byte or by the size of 1 element -- 4 bytes? The answer is the latter. The pointer is
+incremented by 4 bytes, so that it stores the location of the next element.
+
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+\texttt{p = 0x16f693254, *p =  0} \ \ // iteration 0 \\
+\texttt{p = 0x16f693258, *p =  1} \ \ // iteration 1
+\end{tcolorbox}
+}
+
+\subsection{Strings}
+{
+\dfn{String}{In C, an array of characters terminated by a null byte is a string. If there is no null byte
+at the end, then it is simply an array of characters.}
+\noindent
+Consider the following arrays:
+\begin{tcolorbox}[colback=gray!10, colframe=black]
+	\verb|char s1[5] = {`H', `e', `l', `l', `o'};| \\
+	\verb|char s2[5] = {`H', `e', `l', `l', `o',`\0'};| \\
+	\verb|char s3[100] = ``Goodbye'';| \\
+	\verb|char s4[] = ``Pluto''| \\
+	\verb|char *s5 = ``Farewell Neptune''|
+\end{tcolorbox}
+
+Variables from \verb|s1| to \verb|s4| are arrays of characters. Variable \verb|s5| is a pointer. The array
+\verb|s1| does not include a null byte, thus it is not a string. It can be manipulated on a character-by-character
+basis using the \verb|%c| format specifier, but the \verb|%s| specifier reserved for strings cannot be used.
+
+The array \verb|s2| is a string as the last character is null. It can be printed using \verb|printf("%s\n", s2)|.
+
+The arrays \verb|s3| and \verb|s4| are also strings. Both are initialised to string values and terminated in the
+same way as \verb|s2|. C automatically supplies a terminating null byte to every string constant created using
+double quotes.
+
+Finally, \verb|s5| is a pointer variable. This type of declaration causes two regions of memory to be allocated.
+The first, 8 bytes long to a variable named \verb|s5| of type \verb|char*| to store an address, and the second,
+17 bytes long to a string containing the letters of ``Farewell Neptune'' and the null byte.
+
+If \verb|s5| is modified via an assignment statement, then the string ``Farewell Neptune'' is irrecovably lost.
+It exists in memory somewhere, but there is nothing pointing to it, hence it cannot be accessed by any program.
+The technical name for such regions of memory that can no longer be accessed by a program is \emph{garbage}. In
+many programming languages, an operation called \emph{garbage collection} is periodically undertaken to recover
+unreachable memory. However, there is no garbage collection in C. A program that loses track of a section of memory
+(by altering a pointer that used to point to it) is said to have a \emph{memory leak}.
+
+\subsubsection{\texttt{string.h}}
+{
+There is an important library in C for string manipulation; the \verb|string.h| header file. This library
+offers many useful functions. For instance, \verb|strlen| returns the number of characters in a string excluding
+the null byte. The following is a list of useful functions provided in the library:
+
+\begin{table}[h]
+\centering
+\scalebox{0.75}{%
+\begin{tabular}{|>{\ttfamily}l|p{0.65\textwidth}|}
+\hline
+\textbf{Function} & \text{Purpose} \\
+\hline
+int strlen(char *s) & 
+Returns the number of characters in \texttt{s}, not including the null byte. \\
+\hline
+char *strcpy(char *dest, char *src) & 
+Copies \texttt{src}, including the null byte, into the array space indicated by \texttt{dest}. 
+No bounds checking is done, and \texttt{dest} must be large enough to accommodate \texttt{src}, plus a null byte. 
+This makes it risky. \textbf{Be careful!} \\
+\hline
+char *strncpy(char *dest, char *src, int n) & 
+As for \texttt{strcpy}, except that \texttt{n} indicates the number of characters to be copied. 
+Less risky than \texttt{strcpy}, but note that \texttt{dest} must be (at least) \texttt{n} bytes long, 
+even if the string in \texttt{src} is shorter than \texttt{n}. \\
+\hline
+int strcmp(char *s1, char *s2) & 
+Compares \texttt{s1} and \texttt{s2}, and returns negative, zero, or positive when \texttt{s1} 
+is less than, equal to, or greater than, \texttt{s2}. 
+The ASCII ordering is used, with uppercase letters preceding lowercase. \\
+\hline
+int strncmp(char *s1, char *s2, int n) & 
+As for \texttt{strcmp}, except that \texttt{n} supplies a limit on the number of characters examined. \\
+\hline
+int strcasecmp(char *s1, char *s2) & 
+As for \texttt{strcmp}, except that upper and lower case alphabetic characters are considered equal. \\
+\hline
+char *strcat(char *dest, char *src) & 
+Appends a copy of \texttt{src} to the string \texttt{dest} by overwriting its null byte, copying characters, 
+and then writing a new null byte. 
+The string \texttt{dest} must be large enough to accommodate the extended string. \textbf{Risky.} \\
+\hline
+char *strncat(char *dest, char *src, int n) & 
+As for \texttt{strcat}, except that \texttt{n} provides a limit on the number of characters 
+of the second argument that may be copied. Safer than \texttt{strcat}. \\
+\hline
+int atoi(char *s) & 
+Returns the integer value represented by the characters of \texttt{s}. \\
+\hline
+double atof(char *s) & 
+Returns the double value represented by the characters of \texttt{s}. \\
+\hline
+\end{tabular}%
+}
+\caption{Common C string handling functions.}
+\end{table}
+}
+}
+
+\subsection{Program Arguments}
+{
+Some of the programs up to this point have had the arguments \verb|int argc| and \verb|char *argv[]| passed
+into the \verb|main| function. What do they do?
+
+They communicate options from the command-line used to initiate the program. The \verb|int| variable \verb|argc|
+indicates the number of command-line arguments. The argument \verb|char *argv[]| is an array of pointers to
+strings.
+
+Consider the following program:
+\begin{mdframed}
+\begin{verbatim}
+int main(int argc, char *argv[])
+{
+    int i;
+    printf("argc = %d\n", argc);
+    for (i=0; i<argc; i++) {
+        printf("argv[%d] = \"%s\"\n", i, argv[i]);
+    }
+    return 0;
+}
+\end{verbatim}
+\end{mdframed}
+
+\begin{mdframed}
+\begin{verbatim}
+mac: ./progargs filename.txt "String with blanks" -ansi
+argc = 4
+argv[0] = "./progargs"
+argv[1] = "filename.txt"
+argv[2] = "String with blanks"
+argv[3] = "-ansi"
+\end{verbatim}
+\end{mdframed}
+}

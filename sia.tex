@@ -828,7 +828,8 @@ To understand this concept better consider the following example:
 
 As evident, the value of the integer variable \verb|a| does not change even though the function returns the value.
 This is what passing by value means; only a copy of the variable is passed, and changes are made on the copy. The original
-is stored elsewhere safely.
+is stored elsewhere safely. To summarise, variables defined in a function are local variables and do
+not carry over to the \verb|main| function (or other functions) even if they have the same identifier.
 
 One analogy that may help is to think of functions as kingdoms and arguments as citizens. The \verb|main|
 function is one kingdom and the \verb|times_two| function is another. The \verb|main| kingdom may have a citizen
@@ -836,5 +837,239 @@ named \verb|var|, and the \verb|times_two| function may also have a citizen name
 between the two because they are different people from different kingdoms. This should be evident from the argument
 passed to the \verb|times_two| function. Although \verb|a| is passed to the function, it can be called \verb|x| in
 the function. This makes no difference to the functionality of the function. Why? It's
-because \verb|a| is a different person from \verb|x|.
+because \verb|a| is different from \verb|x|.
+}
+
+\newpage
+
+\subsection{The \texttt{main} function}
+{
+When a program is compiled and linked,
+there must be exactly one \verb|main| function if an executable is to be generated. If there is no \verb|main|
+function, the compiler will generate an error, unless the \verb|-c| flag has been used.
+
+When a program is executed, the operating system transfers control to the first statement in the \verb|main|
+function, and creates a \emph{stack frame} to house the variables it declares. When a \verb|return| statement is
+encountered in the \verb|main| function, program execution is terminated, the stack frame is popped, and
+control is passed back to the operating system, together with the value of the corresponding \verb|return|
+expression.
+
+Here, a stack frame is a section of memory created every time a function is called in C. It lives
+on something called the call stack (or simply ``stack''). Each time a function is called, a new stack frame is
+created and pushed onto the stack. When the function returns, its frame is popped off the stack.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    frame/.style={draw, minimum width=5cm, minimum height=2cm, align=left, font=\ttfamily},
+    arrow/.style={-{Latex[length=2mm]}, thick}
+]
+
+% Stack grows downward
+\node[frame] (sum) {
+\textbf{sum frame}\\
+--------------------\\
+return address\\
+parameters: x\\
+local variables: result
+};
+
+\node[frame, above=0.5cm of sum] (main) {
+\textbf{main frame}\\
+--------------------\\
+return address (OS) \\
+local variables: a
+};
+
+\end{tikzpicture}
+\caption{Call stack with two frames}
+\end{figure}
+
+The convention with C programs is that a return value of zero signifies ``successful termination,
+all ok'', and a return value of non-zero signifies ``an error has arisen''. The symbolic constants
+\verb|EXIT_FAILURE| and \verb|EXIT_SUCCESS| are defined to be `1' and `0' respectively in the \verb|stdlib.h|
+header file. They can be used with \verb|return| to indicate the final state of the program.
+
+As mentioned in Section 4.2, the symbolic constants \verb|EXIT_FAILURE| and \verb|EXIT_SUCCESS| can be used with
+the \verb|exit| function as well. To elaborate, the \verb|return| function pops a single stack frame, but the \verb|exit|
+function pops all the stack frames associated with a program, and as a result returns control to the operating system.
+}
+
+\subsection{\texttt{void}}
+{
+The reserved word \verb|void| is used when a type or list of types is expected but not given. For example,
+a function whose task is to print an argument might not need to return a value. Functions that do not return a 
+value, do not need an explicit \verb|return| statement; when execution passes beyond the last
+statement in the body of the function, control automatically returns to the calling function.
+
+In essence, functions that have no arguments are declared with the argument list \verb|void|.
+Functions that do not return a value are declared with a return type \verb|void|.
+}
+
+\subsection{Scope}
+{
+\begin{lstlisting}[language=C]
+	int main (int argc, char *argv[]) {
+		int x = 3, z = 5;
+		printf("main: x=%2d, z=%2d\n", x, z);
+		func(x);
+		printf("main: x=%2d, z=%2d\n", x, z);
+		func(z);
+		printf("main: x=%2d, z=%2d\n", x, z);
+		return 0;
+	}
+
+	void func (int x) {
+		int z = 7;
+		x = x+1;
+		z = x+z+1;
+		printf("func: x=%2d, z=%2d\n", x, z);
+	}
+\end{lstlisting}
+
+\noindent
+The program above, produces the output:
+\begin{mdframed}
+\begin{Verbatim}
+main: x= 3, z= 5
+func: x= 4, z=12
+main: x= 3, z= 5
+func: x= 6, z=14
+main: x= 3, z= 5
+\end{Verbatim}
+\end{mdframed}
+
+Both \verb|main| and \verb|func| declare variables \verb|x| and \verb|z|. Each time \verb|func| is
+called, the values of \verb|x| and \verb|z| are modified, but both of these are \emph{local} to the
+function, as one is an argument and the other is declared in the body of the function. Hence,
+the variables that are local to the \verb|main| function remain set at \verb|x=3| and \verb|z=5|.
+
+The rules of \emph{scope} -- determining which variable is referenced by the use of a given identifier --
+mean that no confusion is possible. The only variables accessible are the local variables. Even if they
+have the same identifier, a function cannot access another function's local variables.
+
+Does this mean that we are completely restricted in what a function can do? Is there no way for a function
+to influence the world in which it operates? In C, the answer is ``no, there are facilities that allow
+functions to alter variables outside their local scope'' -- functions can produce \emph{side effects}, 
+which are observable changes outside their local environment. These include modifying global variables,
+changing values via pointer arguments, or performing input/output operations. Roughly speaking, if a function
+can alter its calling context, then it is said to produce \emph{side effects}.
+
+\nt{The distinction between functional languages and procedural languages is the fact that functional
+languages are \emph{pure}, meaning side effects are not possible. However, procedural languages allow
+side effects.}
+}
+
+\newpage
+
+\subsection{Storage Classes}
+{
+\subsubsection{Global Variables}
+{
+Variables declared in a function are local to that function. However, if a variable is declared outside
+of any function, then it is \emph{global} to all functions defined within the same source code file.
+
+An important distinction between global and local variables is that, if the value of a global variable
+is modified by a function, then the modified value remains. For instance, consider the program:
+
+\begin{lstlisting}[language=C]
+	int z = 2;
+
+	int main (int argc, char *argv[])
+	{
+		int x = 3;
+		printf("main: x=%2d, z=%2d\n", x, z);
+		func(x);
+		printf("main: x=%2d, z=%2d\n", x, z);
+		func(z);
+		printf("main: x=%2d, z=%2d\n", x, z);
+		return 0;
+	}
+
+	void func (int x)
+	{
+		x = x+1;
+		z = x+z+1;
+		printf("func: x=%2d, z=%2d\n", x, z);
+	}
+\end{lstlisting}
+
+\noindent
+It produces the output:
+\begin{mdframed}
+\begin{Verbatim}
+main: x= 3, z= 5
+func: x= 4, z= 7
+main: x= 3, z= 7
+func: x= 8, z=16
+main: x= 3, z=16
+\end{Verbatim}
+\end{mdframed}
+
+\newpage
+
+As evident, global variables can be accessed and modified from within any function defined in the same
+source code file as the variable. Furthermore, a global variable, by default, has external linkage. This means
+that it can be accessed by functions in other files as well (unless declared as \verb|static|).
+
+All functions declared in a file are also global. They can be called from within any other function in the
+same file. The functions in one source code file can also be called by functions declared in other files
+using separate compilation (unless declared as \verb|static|).
+
+When a function can be accessed from another
+source code file, it is said to have \emph{external linkage}. By default, functions defined globally (at file scope)
+have external linkage, making them globally accessible across source code files (unless declared as \verb|static|).
+
+However, there is a caveat to be aware of when using global variables. Local variable declarations \emph{shadow}
+global variables and functions of the same name, and render them inaccessible to the function.
+
+Does this mean that we must rely on \emph{global variables} to write functions with side effects?
+Fortunately, the answer is ``no''. As foreshadowed, the use of \emph{pointers} is the main way side effects are 
+made possible.
+}
+
+\subsubsection{Static Variables}
+{
+A static variable is local to the function it is declared in. However, it retains its value between function calls.
+Similarly, a static function is local to the source code file it is defined in. Since a static variable needs to
+retain its value, it is not allocated in the stack frame for the function. It is instead allocated space in a different
+area of memory reserved for \verb|static| and global variables.
+
+\begin{lstlisting}[language=C]
+	int main (int argc, char *argv[])
+	{
+		int x = 3, z = 5;
+		printf("main: x=%2d, z=%2d\n", x, z);
+		func(x);
+		printf("main: x=%2d, z=%2d\n", x, z);
+		func(z);
+		printf("main: x=%2d, z=%2d\n", x, z);
+		return 0;
+	}
+
+	void func (int x)
+	{
+		static int z = 7;
+		x = x+1;
+		z = x+z+1;
+		printf("func: x=%2d, z=%2d\n", x, z);
+	}
+\end{lstlisting}
+
+The program produces the output:
+\begin{mdframed}
+\begin{Verbatim}
+main: x= 3, z= 5
+func: x= 4, z=12
+main: x= 3, z= 5
+func: x= 6, z=19
+main: x= 3, z= 5
+\end{Verbatim}
+\end{mdframed}
+
+In essence, static variables allow functions to maintain state from one call to the next
+without that information being accessible outside the function. However, a warning is warranted.
+Static variables mixed with recursive functions is a recipe
+for disaster.
+}
 }
