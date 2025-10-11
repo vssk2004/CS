@@ -1,0 +1,196 @@
+\section{Structures}
+
+Arrays were one of the many data aggregation mechanisms, and they stored variables of the same type.
+Now, we study another data aggregation mechanism which allows us to bundle variables of different types.
+\dfn{Structure}{A \emph{structure} is a user-defined composite data type that aggregates variables of
+differing data types under a single name, with each member accessible via a unique identifier using the
+component selection operator (\textbf{.}) or arrow (\texttt{->}) operator.}
+
+\subsection{Declaring Structures}
+{
+A structure is usually referred to as a \verb|struct| for brevity. A struct can be defined in different ways,
+but the most succinct way is to use the \verb|typedef| facility. Consider the following program which
+defines a struct to store details of a planet:
+
+\begin{lstlisting}[language=C]
+    #define PLANETSTRLEN 20
+
+    typedef char pstr_t[PLANETSTRLEN+1];
+
+    typedef struct {
+        pstr_t name, orbits;
+        double distance; 
+        double mass;
+        double radius;
+    } planet_t;
+
+    planet_t earth;
+\end{lstlisting}
+
+Here, a struct called \verb|planet_t| is created with the attributes: \verb|name|, \verb|orbits| (which star),
+\verb|distance| (from star it orbits), \verb|mass|, and \verb|radius|.
+}
+
+\newpage
+
+\subsubsection{Initialising a Structure}
+{
+There are two ways to initialise a struct:
+
+\begin{mdframed}
+\begin{Verbatim}
+planet_t earth = 
+{"Earth", "Sun", "149.6", "5.9736e+24", "6738.1"}
+\end{Verbatim}
+\end{mdframed}
+
+
+OR
+
+\begin{mdframed}
+\begin{Verbatim}
+planet_t earth;
+strncpy (earth.name, "Earth", PLANETSTRLEN);
+strncpy (earth.orbits, "Sun", PLANETSTRLEN);
+earth.distance = 149.6;
+earth.mass = 5.9736e+24;
+earth.radius = 6738.1;
+\end{Verbatim}
+\end{mdframed}
+}
+
+\subsection{Operations on Structures}
+{
+The operations permitted on an array are restricted. It is not possible, for instance, to 
+copy an array \verb|B| into an array \verb|A| with the assignment \verb|A = B|, and the
+individual elements must be copied instead. Furthermore, two arrays cannot be compared for
+equality using the comparison \verb|A == B|.
+
+With structures, some of the restrictions are relaxed. For instance, passing a struct to a
+function is more similar to passing an integer rather than passing an array; it is passed
+by value. Hence, if \verb|A| and \verb|B| are declared to be of the same type, then
+\verb|A = B| copies each component of \verb|B| to \verb|A|. This copying includes any arrays
+that are declared as part of the struct. However, structures too cannot be compared for
+equality, like arrays, even if they are of the same type.
+
+Assignment of structures is possible because the exact type and size of any arrays within
+a struct is always known. On the other hand, arrays cannot be assigned because the number
+of elements in them, in many situations, is unknown. Furthermore, when an array is passed
+to a function, the function receives a pointer and has no knowledge of the size of the array.
+}
+
+\subsubsection{Nested Structures}
+{
+Structure declarations can make use of other structures. Consider:
+\begin{lstlisting}[language=C]
+    typedef struct {
+        int         dd, mm, yyyy;
+    } date_t;
+
+    typedef struct {
+        int         subjectcode;
+        date_t      enrolled;
+        int         status;
+        int         finalmark;
+    } subject_t;
+         
+    typedef struct {
+        int         studentnumber;
+        date_t      dob;
+        int         nsubjects;
+        subject_t   subjects[MAXSUBJECTS];
+    } student_t;
+\end{lstlisting}
+
+In the \verb|student_t| struct, there are 3 different structs: \verb|subjects_t|, \\ \verb|date_t|, and \verb|fullname_t|.
+Here, data abstraction is used to create a hierarchial structure for the information. Consider the
+following program which contains an array with 2 elements of type \verb|student_t|:
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.25]{STRUCT}
+\end{figure}
+
+If we now initialise a variable of type \verb|student_t| called \verb|bill|, then we can access the many components
+as follows:
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Variable} & \textbf{Type} \\
+\hline
+\verb|bill| & \verb|student_t| \\
+\verb|bill.dob| & \verb|date_t| \\
+\verb|bill.dob.mm| & \verb|int| \\
+\verb|bill.name.given| & \verb|char[41]| \\
+\verb|bill.name.given[3]| & \verb|char| \\
+\verb|bill.subjects| & \verb|subject_t[8]| \\
+\verb|bill.subjects[1].enrolled| &\verb|date_t| \\
+\verb|bill.subjects[1].enrolled.yy| & \verb|int| \\
+\verb|bill.subjects[1].finalmark| & \verb|int| \\
+\hline
+\end{tabular}
+\end{center}
+
+Another way of thinking about structures, and nested structures, is to imagine that you are going on a skiing holiday. Your toothbrush,
+toothpaste, and other toiletries get packed into a small bag, and then it gets zipped closed. It corresponds to one sub-structure. Your
+passport, foreign cash, and credit cards then get sealed into a document wallet -- another sub-structure. Perhaps some underclothes
+get put into yet another package; your gloves, goggles, and hat into another; and some pairs of shoes into yet another special purpose bag.
+Finally, all of these components, plus some shirts and trousers and jackets, get assembled together, put into a suitcase, and the suitcase
+closed -- the main structure. Then, when you check-in at the airport for your flight, and they ask ``just one bag?'', you answer ``yes'',
+because by now you do have just one bag. In the same way, structures allow us to manipulate a suitcase full of variables without having
+to list every object individually. In particular, we are able to take structures into and out of functions -- the equivalent of taking
+a suitcase on holiday, and then bringing it back home again.
+}
+
+\newpage
+
+\subsection{Structures, Pointers, and Functions}
+{
+Structures are passed into functions in the same way as scalar arguments are -- the value from the
+argument expression is copied into a local variable. Therefore, functions can return structures. 
+
+Like variables of type \verb|int| or \verb|double|, a struct variable can either be passed by reference or by value.
+To create a pointer to a variable of type \verb|planet_t|, we simply do:
+\begin{mdframed}
+\begin{Verbatim}
+    planet_t *p;
+    planet_t Earth;
+    p = &Earth;
+\end{Verbatim}
+\end{mdframed}
+
+The variable \verb|Earth| of type \verb|planet_t| has five attributes: \verb|name|, \verb|orbits| (which star),
+\verb|distance| (from star it orbits), \verb|mass|, and \verb|radius|. They can be accessed using the commands:
+\begin{enumerate}
+    \item \verb|(*p).mass|
+    \item \verb|p->mass|
+\end{enumerate}
+To illustrate, consider the following code:
+
+\begin{lstlisting}[language=C]
+int main(int argc, char *argv[])
+{
+    planet_t Earth = {"Earth", 5.9736e+24};
+    planet_t *p = &Earth;
+    printf("The mass of the Earth is: %lf\n", Earth.mass);
+    manipulate_mass(p);
+    printf("The mass of the Earth is: %lf\n", Earth.mass);
+}
+
+void manipulate_mass(planet_t *planet)
+{
+    planet->mass = 7.349e+22;
+}
+\end{lstlisting}
+
+The function \verb|manipulate_mass| uses a pointer to access the underlying variable in the \verb|main| function.
+
+In the function \verb|manipulate_mass|, the pointer \verb|planet| is of type pointer to variable of type \verb|planet_t|
+or \verb|planet_t*|. When \verb|planet| is dereferenced, it yields an object of type \verb|planet_t|. So, to access the
+\verb|mass| field, the expression \verb|(*planet).mass| can be used. This notation, however, is tedious and C offers a
+shortcut; the \verb|->| operator. The \verb|->| operator combines dereferencing and component selection, hence
+\verb|pointer->component| means ``the \verb|component| variable of the struct pointed at by \verb|pointer|''.
+
+For most purposes, it is more efficient to pass a pointer to a struct rather than a copy. Why? Consider a scenario where
+a struct occupies thousands of bytes of space. In this case, passing by value would mean passing thousands of bytes, but
+if a pointer is passed it only takes up 8 bytes (on 64 bit machines).
+}

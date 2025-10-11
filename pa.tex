@@ -413,7 +413,7 @@ stores the address of the first element in the array. For example, \verb|A = &A[
 
 Hence, if an array of integers is declared as \verb|int A[N]|, then the identifier used
 as the array name \verb|A| has the same value as the address of the first element in the
-array \verb|&A[0]|.
+array \verb|&A[0]|. This is called \emph{passing by reference}.
 
 Since the array name is a \emph{pointer constant}, if an array is passed into a function,
 then what is actually being passed as the argument is a pointer to the first element in the array.
@@ -449,12 +449,12 @@ For instance, consider defining an array with space for 3 \verb|double| variable
 done with:
 
 \begin{lstlisting}[language=C]
-	typedef double vector_t[N];
-
-	void main (void)
-	{
-		vector_t A;
-	}
+  typedef double vector_t[N];
+  /* The _t is convention and good practice */
+  void main (void)
+  {
+    vector_t A;
+  }
 \end{lstlisting}
 
 The statement is interpreted by the compiler to mean that ``every time you see the identifier \verb|vector_t|,
@@ -800,8 +800,7 @@ indicates the number of command-line arguments. The argument \verb|char *argv[]|
 strings.
 
 Consider the following program:
-\begin{mdframed}
-\begin{verbatim}
+\begin{lstlisting}[language=C]
 int main(int argc, char *argv[])
 {
     int i;
@@ -811,8 +810,7 @@ int main(int argc, char *argv[])
     }
     return 0;
 }
-\end{verbatim}
-\end{mdframed}
+\end{lstlisting}
 
 \begin{mdframed}
 \begin{verbatim}
